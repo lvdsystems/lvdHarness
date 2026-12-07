@@ -40,6 +40,8 @@ jobs:
           arch: win64_msvc2022_64
           modules: qtshadertools
           cache: true
+          # aqtinstall 3.3.0 (latest on PyPI) cannot read the Qt 6.11 repository layout; master can.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
       - uses: ilammy/msvc-dev-cmd@v1
       # msvc-dev-cmd points VCPKG_ROOT at the copy bundled with Visual Studio: use ours.
       - name: Configure
