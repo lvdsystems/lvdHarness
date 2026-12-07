@@ -1,0 +1,11 @@
+{
+  "format": "lvdharness.project",
+  "version": 1,
+  "id": "8a3260ee-98a4-59f4-a899-380b80509235",
+  "name": "Flat cable and sensors",
+  "description": "A flat cable bus through three IDC sockets, an M12 sensor cable and terminated leads",
+  "settings": {"length_unit": "mm", "gauge_display": "awg"},
+  "libraries": [],
+  "units": [],
+  "harnesses": ["harnesses/W4.lvdhw"]
+}

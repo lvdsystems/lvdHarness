@@ -1,0 +1,213 @@
+{
+  "format": "lvdharness.parts",
+  "version": 1,
+  "parts": [
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG4",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 4/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 3.2,
+        "bundle_max_mm": 6.3,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG6",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 6/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 6.3,
+        "bundle_max_mm": 9.5,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG8",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 8/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 9.5,
+        "bundle_max_mm": 12.7,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG10",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 10/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 12.7,
+        "bundle_max_mm": 15.9,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG12",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 12/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 15.9,
+        "bundle_max_mm": 19.0,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG16",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 16/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 22.2,
+        "bundle_max_mm": 25.4,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG20",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 20/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 28.6,
+        "bundle_max_mm": 31.8,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "MS21919WDG24",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS21919 / SAE AS21919 cushioned loop clamp",
+      "description": "Loop clamp, cushioned, 24/16 in",
+      "attributes": {
+        "routing_aid": "clamp",
+        "bundle_min_mm": 34.9,
+        "bundle_max_mm": 38.1,
+        "to_verify": "dash number to clamp diameter and the bundle range it holds: TO VERIFY against MS21919 / SAE AS21919"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-TB-19",
+      "manufacturer": "Generic",
+      "family": "Cable tie base, screw mount",
+      "description": "Cable tie base, 19 mm, screw mount",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "tie_base",
+        "bundle_min_mm": 1.6,
+        "bundle_max_mm": 25.0,
+        "to_verify": "generic record: bundle range is typical, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-TB-28",
+      "manufacturer": "Generic",
+      "family": "Cable tie base, screw mount",
+      "description": "Cable tie base, 28 mm, screw mount",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "tie_base",
+        "bundle_min_mm": 1.6,
+        "bundle_max_mm": 50.0,
+        "to_verify": "generic record: bundle range is typical, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-GROMMET-10",
+      "manufacturer": "Generic",
+      "family": "Grommet, panel hole",
+      "description": "Grommet for a 10 mm panel hole, 6.0 mm bore",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "grommet",
+        "bundle_min_mm": 0.0,
+        "bundle_max_mm": 6.0,
+        "panel_hole_mm": 10,
+        "to_verify": "generic record: bore and panel hole are typical, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-GROMMET-13",
+      "manufacturer": "Generic",
+      "family": "Grommet, panel hole",
+      "description": "Grommet for a 13 mm panel hole, 8.0 mm bore",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "grommet",
+        "bundle_min_mm": 0.0,
+        "bundle_max_mm": 8.0,
+        "panel_hole_mm": 13,
+        "to_verify": "generic record: bore and panel hole are typical, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-GROMMET-16",
+      "manufacturer": "Generic",
+      "family": "Grommet, panel hole",
+      "description": "Grommet for a 16 mm panel hole, 11.0 mm bore",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "grommet",
+        "bundle_min_mm": 0.0,
+        "bundle_max_mm": 11.0,
+        "panel_hole_mm": 16,
+        "to_verify": "generic record: bore and panel hole are typical, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-GROMMET-22",
+      "manufacturer": "Generic",
+      "family": "Grommet, panel hole",
+      "description": "Grommet for a 22 mm panel hole, 16.0 mm bore",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "grommet",
+        "bundle_min_mm": 0.0,
+        "bundle_max_mm": 16.0,
+        "panel_hole_mm": 22,
+        "to_verify": "generic record: bore and panel hole are typical, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "accessory",
+      "mpn": "GEN-GROMMET-28",
+      "manufacturer": "Generic",
+      "family": "Grommet, panel hole",
+      "description": "Grommet for a 28 mm panel hole, 21.0 mm bore",
+      "attributes": {
+        "default_model": true,
+        "routing_aid": "grommet",
+        "bundle_min_mm": 0.0,
+        "bundle_max_mm": 21.0,
+        "panel_hole_mm": 28,
+        "to_verify": "generic record: bore and panel hole are typical, TO VERIFY against the chosen product"
+      }
+    }
+  ]
+}

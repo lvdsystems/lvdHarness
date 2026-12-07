@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lvdHarness GUI mockups</title>
+<style>
+  :root {
+    --bg: #eef0f3; --panel: #ffffff; --panel2: #f6f7f9; --line: #c9ced6; --text: #1c2430;
+    --muted: #677283; --accent: #1f6feb; --accent-soft: #dbe8ff; --canvas: #fbfcfd; --grid: #e6e9ee;
+    --warn: #b45309; --ok: #18794e; --chassis: #aeb6c2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1e232b; --panel2: #262c36; --line: #3a4350; --text: #e4e8ee;
+      --muted: #98a3b3; --accent: #6ea8ff; --accent-soft: #24385c; --canvas: #191d24; --grid: #252b34;
+      --warn: #f0a84b; --ok: #4cc38a; --chassis: #56606e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  nav button { font: inherit; padding: 7px 12px; border: 1px solid var(--line); background: var(--panel);
+               color: var(--text); border-radius: 6px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  section { display: none; }
+  section.on { display: block; }
+  .note { margin: 12px 0 0; color: var(--muted); max-width: 80ch; }
+  .note b { color: var(--text); }
+
+  .win { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel);
+         font-size: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  .scroll { overflow-x: auto; }
+  .win > * { min-width: 900px; }
+  .title { padding: 6px 10px; background: var(--panel2); border-bottom: 1px solid var(--line); color: var(--muted); }
+  .menu { display: flex; gap: 14px; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+  .tools { display: flex; gap: 6px; padding: 5px 10px; border-bottom: 1px solid var(--line); background: var(--panel2); align-items: center; }
+  .tb { padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); white-space: nowrap; }
+  .tb.on { background: var(--accent-soft); border-color: var(--accent); }
+  .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+  .stages { display: flex; border-bottom: 1px solid var(--line); background: var(--panel2); }
+  .stage { padding: 8px 16px; border-right: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .stage.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+  .stage small { display: block; font-weight: 400; color: var(--muted); }
+  .body { display: grid; height: 470px; }
+  .dock { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+  .dock:last-child { border-right: 0; }
+  .dock h4 { margin: 0; padding: 5px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+             color: var(--muted); background: var(--panel2); border-bottom: 1px solid var(--line); }
+  .dock .pad { padding: 6px 8px; overflow: hidden; }
+  .tree div { padding: 2px 0; white-space: nowrap; }
+  .tree .i1 { padding-left: 12px; } .tree .i2 { padding-left: 24px; }
+  .tree .sel { background: var(--accent-soft); }
+  .kv { display: grid; grid-template-columns: 78px 1fr; gap: 3px 6px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  .kv span:nth-child(even) { border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; background: var(--canvas); }
+  .canvas { background: var(--canvas); position: relative; flex: 1; min-height: 0; }
+  .canvas svg { width: 100%; height: 100%; display: block; }
+  .tabs { display: flex; background: var(--panel2); border-bottom: 1px solid var(--line); }
+  .tabs span { padding: 4px 12px; border-right: 1px solid var(--line); color: var(--muted); }
+  .tabs span.on { background: var(--panel); color: var(--text); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 2px 6px; text-align: left; white-space: nowrap; }
+  th { background: var(--panel2); color: var(--muted); font-weight: 600; }
+  tr.sel td { background: var(--accent-soft); }
+  .status { display: flex; gap: 18px; padding: 4px 10px; border-top: 1px solid var(--line); background: var(--panel2); color: var(--muted); }
+  .warn { color: var(--warn); } .ok { color: var(--ok); }
+  .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .grow { flex: 1; min-height: 0; }
+  .quad { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; flex: 1; min-height: 0; }
+  .quad > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; background: var(--canvas); min-height: 0; }
+  .quad > div > b { position: absolute; left: 6px; top: 4px; font-size: 10px; color: var(--muted); letter-spacing: .05em; }
+  .quad svg { width: 100%; height: 100%; display: block; }
+
+  svg text { font: 10px "Segoe UI", system-ui, sans-serif; fill: var(--text); }
+  svg .m { fill: var(--muted); }
+  svg .box { fill: var(--panel); stroke: var(--text); stroke-width: 1; }
+  svg .hd { fill: var(--panel2); stroke: var(--text); stroke-width: 1; }
+  svg .row { stroke: var(--line); stroke-width: 1; }
+  svg .w { fill: none; stroke-width: 2; }
+  svg .bundle { fill: none; stroke: #c2410c; stroke-linecap: round; stroke-linejoin: round; }
+  svg .ch { fill: none; stroke: var(--chassis); stroke-width: 1.5; }
+  svg .chf { fill: var(--chassis); opacity: .18; stroke: var(--chassis); }
+  svg .cp { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+  svg .peg { fill: var(--text); }
+  svg .dim { stroke: var(--muted); stroke-width: .8; fill: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>lvdHarness GUI mockups</h1>
+<p class="lead">Three candidate main-window layouts for the Netlist stage, then the 3D Route and Formboard stages drawn in layout B. Static sketches for choosing a direction, not final styling.</p>
+
+<nav role="tablist">
+  <button data-t="a" aria-selected="true">A · Classic docks</button>
+  <button data-t="b">B · Stage bar (recommended)</button>
+  <button data-t="c">C · Split 2D / 3D</button>
+  <button data-t="d">3D Route stage</button>
+  <button data-t="e">Formboard stage</button>
+</nav>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="net">
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+      <rect width="640" height="300" fill="url(#grid)"/>
+      <!-- J1 -->
+      <rect class="hd" x="40" y="30" width="150" height="22"/><text x="46" y="45" font-weight="600">J1  D38999/26WB35SN</text>
+      <rect class="box" x="40" y="52" width="150" height="108"/>
+      <path class="row" d="M40 70h150M40 88h150M40 106h150M40 124h150M40 142h150M150 52v108"/>
+      <text x="48" y="65">28V</text><text x="165" y="65">1</text>
+      <text x="48" y="83">28V_RTN</text><text x="165" y="83">2</text>
+      <text x="48" y="101">RS422_TX+</text><text x="165" y="101">3</text>
+      <text x="48" y="119">RS422_TX-</text><text x="165" y="119">4</text>
+      <text x="48" y="137">SHIELD</text><text x="165" y="137">5</text>
+      <text x="48" y="155" class="m">(plug)</text><text x="165" y="155" class="m">6</text>
+      <!-- P2 -->
+      <rect class="hd" x="450" y="30" width="150" height="22"/><text x="456" y="45" font-weight="600">P2  M24308/2-1F  DE-9S</text>
+      <rect class="box" x="450" y="52" width="150" height="72"/>
+      <path class="row" d="M450 70h150M450 88h150M450 106h150M490 52v72"/>
+      <text x="465" y="65">1</text><text x="498" y="65">28V</text>
+      <text x="465" y="83">6</text><text x="498" y="83">28V_RTN</text>
+      <text x="465" y="101">2</text><text x="498" y="101">RX+</text>
+      <text x="465" y="119">7</text><text x="498" y="119">RX-</text>
+      <!-- P3 -->
+      <rect class="hd" x="450" y="190" width="150" height="22"/><text x="456" y="205" font-weight="600">P3  Micro-D 9S</text>
+      <rect class="box" x="450" y="212" width="150" height="36"/>
+      <path class="row" d="M450 230h150M490 212v36"/>
+      <text x="465" y="225">1</text><text x="498" y="225">28V</text>
+      <text x="465" y="243">2</text><text x="498" y="243">28V_RTN</text>
+      <!-- wires -->
+      <path class="w" stroke="#d1242f" d="M190 61H300"/><circle cx="300" cy="61" r="4" fill="#d1242f"/><text x="292" y="52" class="m">SP1</text>
+      <path class="w" stroke="#d1242f" d="M300 61H450M300 61V221H450"/>
+      <path class="w" stroke="var(--text)" d="M190 79H330"/><circle cx="330" cy="79" r="4" fill="var(--text)"/>
+      <path class="w" stroke="var(--text)" d="M330 79H450M330 79V239H450"/>
+      <path class="w" stroke="#1f6feb" d="M190 97H450"/>
+      <path class="w" stroke="#8b949e" d="M190 115H450"/>
+      <ellipse cx="380" cy="106" rx="7" ry="16" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>
+      <path d="M190 133H380V122" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>
+      <text x="215" y="57" class="m">W1 22 RD</text><text x="215" y="75" class="m">W2 22 BK</text>
+      <text x="215" y="93" class="m">C1 M27500-24 TSP</text>
+    </g>
+    <g id="chassisTop">
+      <rect class="chf" x="30" y="30" width="250" height="130"/>
+      <rect class="ch" x="60" y="50" width="70" height="50"/><rect class="ch" x="180" y="80" width="70" height="60"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- A -->
+<section id="a" class="on">
+  <div class="win scroll">
+    <div class="title">lvdHarness — Demo system / W1 Power and Data harness (rev B)</div>
+    <div class="menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Harness</span><span>Library</span><span>Tools</span><span>Help</span></div>
+    <div class="tools"><span class="tb on">Select</span><span class="tb">Connector</span><span class="tb">Wire</span><span class="tb">Cable</span><span class="tb">Splice</span><span class="tb">Shield</span><span class="sep"></span><span class="tb">Check</span><span class="tb">BOM</span><span class="tb">Export PDF</span></div>
+    <div class="body" style="grid-template-columns: 190px 1fr 210px;">
+      <div class="dock"><h4>Project</h4><div class="pad tree grow">
+        <div>Demo system</div><div class="i1">Units</div><div class="i2">A1 Power unit</div><div class="i2">A2 Computer</div>
+        <div class="i1">Harnesses</div><div class="i2 sel">W1 Power and Data</div><div class="i2">W2 Sensor</div><div class="i1">Drawings</div></div>
+        <h4>Library</h4><div class="pad tree grow"><div>MIL-DTL-38999</div><div class="i1">Series III</div><div>D-Sub</div><div>Micro-D</div><div>Nano-D</div><div>VPX</div><div>Wire AS22759</div><div>Cable M27500</div></div>
+      </div>
+      <div class="col">
+        <div class="tabs"><span class="on">W1 Netlist</span><span>W1 Formboard</span><span>W1 3D</span><span>W1 Sheet 1</span></div>
+        <div class="canvas"><svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet"><use href="#net"/></svg></div>
+        <div style="border-top:1px solid var(--line)"><div class="tabs"><span class="on">Wires</span><span>Cables</span><span>Connectors</span><span>BOM</span><span>Problems (1)</span></div>
+        <table><tr><th>ID</th><th>From</th><th>To</th><th>Part</th><th>AWG</th><th>Colour</th><th>Length</th><th>Signal</th></tr>
+          <tr class="sel"><td>W1</td><td>J1.1</td><td>SP1</td><td>M22759/32-22-2</td><td>22</td><td>RD</td><td>180</td><td>28V</td></tr>
+          <tr><td>W2</td><td>J1.2</td><td>SP2</td><td>M22759/32-22-0</td><td>22</td><td>BK</td><td>180</td><td>28V_RTN</td></tr>
+          <tr><td>C1.1</td><td>J1.3</td><td>P2.2</td><td>M27500-24SB2T23</td><td>24</td><td>WH</td><td>450</td><td>RS422_TX+</td></tr>
+          <tr><td>C1.2</td><td>J1.4</td><td>P2.7</td><td>M27500-24SB2T23</td><td>24</td><td>BU</td><td>450</td><td>RS422_TX-</td></tr></table></div>
+      </div>
+      <div class="dock"><h4>Properties — Wire W1</h4><div class="pad kv">
+        <span>ID</span><span>W1</span><span>From</span><span>J1.1</span><span>To</span><span>SP1</span><span>Part</span><span>M22759/32-22-2</span><span>Gauge</span><span>22 AWG</span><span>Colour</span><span>RD</span><span>Length</span><span>180 mm</span><span>Signal</span><span>28V</span><span>Contact A</span><span>M39029/58-360</span></div></div>
+    </div>
+    <div class="status"><span>Wires 6</span><span>Connectors 3</span><span class="warn">1 warning: J1.6 unused cavity has no plug part</span><span style="margin-left:auto">mm · AWG</span></div>
+  </div>
+  <p class="note"><b>A · Classic docks.</b> Every editor is a tab in the centre, as in lvdCAD, KiCad or FreeCAD. Familiar and flexible, and easiest to build from the lvdCAD main window. The weakness is that nothing guides a new user through the sequence netlist → layout → formboard → drawings; all tools are visible all the time.</p>
+</section>
+
+<!-- B -->
+<section id="b">
+  <div class="win scroll">
+    <div class="title">lvdHarness — Demo system / W1 Power and Data harness (rev B)</div>
+    <div class="menu"><span>File</span><span>Edit</span><span>View</span><span>Harness</span><span>Library</span><span>Tools</span><span>Help</span><span style="margin-left:auto;color:var(--muted)">Ctrl+K command palette</span></div>
+    <div class="stages">
+      <div class="stage on">1 Netlist<small>6 wires · 1 warning</small></div><div class="stage">2 Layout<small>lengths set</small></div>
+      <div class="stage">3 3D Route<small>optional</small></div><div class="stage">4 Formboard<small>not started</small></div>
+      <div class="stage">5 Drawings<small>2 sheets</small></div><div class="stage">6 BOM<small>14 lines</small></div>
+    </div>
+    <div class="tools"><span class="tb on">Select</span><span class="tb">Connector</span><span class="tb">Wire</span><span class="tb">Cable</span><span class="tb">Splice</span><span class="tb">Shield</span><span class="sep"></span><span class="tb">Auto-number</span><span class="tb">Import wire list</span></div>
+    <div class="body" style="grid-template-columns: 180px 1fr 210px; height: 440px;">
+      <div class="dock"><h4>Harnesses</h4><div class="pad tree"><div class="sel">W1 Power and Data</div><div>W2 Sensor</div></div>
+        <h4>Add part</h4><div class="pad tree grow"><div style="border:1px solid var(--line);border-radius:3px;padding:2px 5px;color:var(--muted);margin-bottom:5px">Search: D38999/26…</div><div>MIL-DTL-38999</div><div>D-Sub</div><div>Micro-D</div><div>Nano-D</div><div>VPX</div><div>Wire and cable</div><div>Splices, terminals</div></div>
+      </div>
+      <div class="col">
+        <div class="canvas"><svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet"><use href="#net"/></svg></div>
+        <div style="border-top:1px solid var(--line)"><div class="tabs"><span class="on">Wires</span><span>Cables</span><span>Connectors</span><span>Problems (1)</span></div>
+        <table><tr><th>ID</th><th>From</th><th>To</th><th>Part</th><th>AWG</th><th>Colour</th><th>Length</th><th>Signal</th></tr>
+          <tr class="sel"><td>W1</td><td>J1.1</td><td>SP1</td><td>M22759/32-22-2</td><td>22</td><td>RD</td><td>180</td><td>28V</td></tr>
+          <tr><td>W2</td><td>J1.2</td><td>SP2</td><td>M22759/32-22-0</td><td>22</td><td>BK</td><td>180</td><td>28V_RTN</td></tr>
+          <tr><td>C1.1</td><td>J1.3</td><td>P2.2</td><td>M27500-24SB2T23</td><td>24</td><td>WH</td><td>450</td><td>RS422_TX+</td></tr></table></div>
+      </div>
+      <div class="dock"><h4>Properties — Wire W1</h4><div class="pad kv">
+        <span>ID</span><span>W1</span><span>From</span><span>J1.1</span><span>To</span><span>SP1</span><span>Part</span><span>M22759/32-22-2</span><span>Gauge</span><span>22 AWG</span><span>Colour</span><span>RD</span><span>Length</span><span>180 mm</span><span>Signal</span><span>28V</span></div>
+        <h4>Connector face — J1</h4><div class="canvas"><svg viewBox="0 0 200 130"><circle cx="100" cy="65" r="50" class="box"/><circle cx="100" cy="65" r="42" class="hd"/><rect x="96" y="14" width="8" height="10" fill="var(--text)"/>
+          <circle cx="100" cy="40" r="6" fill="#d1242f"/><circle cx="122" cy="52" r="6" fill="var(--text)"/><circle cx="122" cy="78" r="6" fill="#1f6feb"/><circle cx="100" cy="90" r="6" fill="#8b949e"/><circle cx="78" cy="78" r="6" class="box"/><circle cx="78" cy="52" r="6" class="box" stroke-dasharray="2 2"/></svg></div></div>
+    </div>
+    <div class="status"><span class="ok">Saved</span><span class="warn">1 warning: J1.6 unused cavity has no plug part</span><span style="margin-left:auto">mm · AWG</span></div>
+  </div>
+  <p class="note"><b>B · Stage bar (recommended).</b> A bar under the menu names the six stages and shows the state of each; clicking one swaps the toolbar, the centre editor and the dock layout for that stage. The wire table and canvas stay together in the Netlist stage. It keeps the docks of layout A but shows only the tools of the current job, and it tells the user what is still missing before release. Cost: per-stage layouts to maintain.</p>
+</section>
+
+<!-- C -->
+<section id="c">
+  <div class="win scroll">
+    <div class="title">lvdHarness — Demo system / W1 Power and Data harness (rev B)</div>
+    <div class="menu"><span>File</span><span>Edit</span><span>View</span><span>Harness</span><span>Library</span><span>Tools</span><span>Help</span></div>
+    <div class="tools"><span class="tb on">Select</span><span class="tb">Connector</span><span class="tb">Wire</span><span class="tb">Cable</span><span class="sep"></span><span class="tb">Route</span><span class="tb">Place connector</span><span class="sep"></span><span class="tb">Left: Netlist ▾</span><span class="tb">Right: 3D ▾</span></div>
+    <div class="body" style="grid-template-columns: 1fr 1fr; height: 470px;">
+      <div class="col" style="border-right:1px solid var(--line)">
+        <div class="canvas"><svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet"><use href="#net"/></svg></div>
+        <div style="border-top:1px solid var(--line)"><table><tr><th>ID</th><th>From</th><th>To</th><th>AWG</th><th>Colour</th><th>Length</th></tr>
+          <tr class="sel"><td>W1</td><td>J1.1</td><td>SP1</td><td>22</td><td>RD</td><td>180</td></tr><tr><td>W2</td><td>J1.2</td><td>SP2</td><td>22</td><td>BK</td><td>180</td></tr><tr><td>C1.1</td><td>J1.3</td><td>P2.2</td><td>24</td><td>WH</td><td>450</td></tr></table></div>
+      </div>
+      <div class="canvas"><svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid meet">
+        <path class="chf" d="M60 110l180-50 120 60-180 55z"/><path class="ch" d="M60 110v120l120 65v-120M180 295l180-55v-120"/>
+        <path class="bundle" stroke-width="7" d="M95 150l60 30 110-32"/><path class="bundle" stroke-width="4" d="M155 180v70"/><path class="bundle" stroke-width="5" d="M265 148l50 24"/>
+        <path class="bundle" stroke="#d1242f" stroke-width="9" opacity=".35" d="M95 150l60 30"/>
+        <rect class="box" x="80" y="138" width="20" height="22"/><text x="62" y="134">J1</text><rect class="box" x="310" y="162" width="18" height="18"/><text x="332" y="176">P2</text><rect class="box" x="146" y="248" width="18" height="14"/><text x="168" y="260">P3</text>
+        <text x="12" y="20" class="m">3D — W1 highlighted: wire W1 path</text></svg></div>
+    </div>
+    <div class="status"><span>Selection: W1 (highlighted in both panes)</span><span style="margin-left:auto">mm · AWG</span></div>
+  </div>
+  <p class="note"><b>C · Split 2D / 3D.</b> Two panes side by side, each showing any editor; selection is cross-highlighted. Very good on a wide or second monitor and it makes the electrical-to-physical link obvious. On a laptop each pane is cramped, the wire table loses most of its columns, and the layout only pays off once the 3D stage exists (milestone M3).</p>
+</section>
+
+<!-- D -->
+<section id="d">
+  <div class="win scroll">
+    <div class="title">lvdHarness — Demo system / W1 Power and Data harness (rev B)</div>
+    <div class="stages"><div class="stage">1 Netlist</div><div class="stage">2 Layout</div><div class="stage on">3 3D Route<small>2 of 3 segments routed</small></div><div class="stage">4 Formboard</div><div class="stage">5 Drawings</div><div class="stage">6 BOM</div></div>
+    <div class="tools"><span class="tb">Import context STEP</span><span class="tb">Place connector</span><span class="tb on">Draw path</span><span class="tb">Add clamp</span><span class="sep"></span><span class="tb">Snap: grid 5 mm</span><span class="tb">Snap: faces</span><span class="sep"></span><span class="tb">Export STEP</span></div>
+    <div class="body" style="grid-template-columns: 180px 1fr 200px; height: 480px;">
+      <div class="dock"><h4>Context</h4><div class="pad tree"><div>chassis_A2.step</div><div class="i1">☑ Base plate</div><div class="i1">☑ PSU module</div><div class="i1">☑ CPU card</div><div class="i1">☐ Cover</div></div>
+        <h4>Segments</h4><div class="pad tree grow"><div class="sel">B1 J1 → N1</div><div>B2 N1 → P2</div><div class="warn">B3 N1 → P3 (not routed)</div></div></div>
+      <div class="quad">
+        <div><b>TOP · XY</b><svg viewBox="0 0 310 190"><use href="#chassisTop"/>
+          <path class="bundle" stroke-width="6" d="M45 75V120H150"/><path class="bundle" stroke-width="4" d="M150 120H180"/><path class="bundle" stroke-width="3" stroke-dasharray="5 4" d="M150 120V150"/>
+          <rect class="box" x="36" y="62" width="18" height="14"/><text x="34" y="58">J1</text><rect class="box" x="178" y="113" width="12" height="14"/><text x="194" y="110">P2</text><text x="156" y="158" class="m">P3</text>
+          <circle class="cp" cx="45" cy="120" r="4"/><circle class="cp" cx="150" cy="120" r="4"/><circle class="cp" cx="100" cy="120" r="4"/></svg></div>
+        <div><b>3D</b><svg viewBox="0 0 310 190"><path class="chf" d="M40 80l130-35 100 40-130 40z"/><path class="ch" d="M40 80v60l100 45v-60M140 185l130-40v-60"/>
+          <path class="bundle" stroke-width="6" d="M70 92l20 28 70-18"/><path class="bundle" stroke-width="4" d="M160 102l40 16"/><rect class="box" x="60" y="80" width="16" height="16"/><rect class="box" x="198" y="112" width="14" height="14"/></svg></div>
+        <div><b>FRONT · XZ</b><svg viewBox="0 0 310 190"><path class="ch" d="M30 150H280"/><rect class="chf" x="60" y="90" width="70" height="60"/><rect class="chf" x="180" y="70" width="70" height="80"/>
+          <path class="bundle" stroke-width="6" d="M45 100V140H150"/><path class="bundle" stroke-width="4" d="M150 140H170V110H180"/><rect class="box" x="36" y="86" width="18" height="14"/>
+          <circle class="cp" cx="45" cy="140" r="4"/><circle class="cp" cx="150" cy="140" r="4"/><circle class="cp" cx="170" cy="140" r="4"/><circle class="cp" cx="170" cy="110" r="4"/></svg></div>
+        <div><b>SIDE · YZ</b><svg viewBox="0 0 310 190"><path class="ch" d="M30 150H280"/><rect class="chf" x="70" y="70" width="150" height="80"/>
+          <path class="bundle" stroke-width="6" d="M95 100V140H150"/><circle class="cp" cx="95" cy="140" r="4"/><circle class="cp" cx="150" cy="140" r="4"/></svg></div>
+      </div>
+      <div class="dock"><h4>Segment B1</h4><div class="pad kv"><span>Wires</span><span>6</span><span>Diameter</span><span>6.8 mm</span><span>Covering</span><span>Braid 8 mm</span><span>Length</span><span>180 mm</span><span>Min bend</span><span>41 mm</span><span>Bends</span><span class="ok">2 OK</span></div>
+        <h4>Control point 2</h4><div class="pad kv"><span>X</span><span>45.0</span><span>Y</span><span>120.0</span><span>Z</span><span>10.0</span><span>Radius</span><span>45 mm</span></div></div>
+    </div>
+    <div class="status"><span>Click in an orthogonal view to add a point · Shift locks axis · Enter ends path</span><span class="warn">B3 not routed: length taken from Layout (120 mm)</span></div>
+  </div>
+  <p class="note"><b>3D Route stage.</b> Four linked views: paths are drawn and dragged only in the three orthogonal views, so every move is on two axes and no 3D gizmo is needed; the 3D view is for checking. Bundle thickness is the real computed diameter. Segment lengths flow back to wire lengths, BOM and formboard.</p>
+</section>
+
+<!-- E -->
+<section id="e">
+  <div class="win scroll">
+    <div class="title">lvdHarness — Demo system / W1 Power and Data harness (rev B)</div>
+    <div class="stages"><div class="stage">1 Netlist</div><div class="stage">2 Layout</div><div class="stage">3 3D Route</div><div class="stage on">4 Formboard<small>fits 900 × 400</small></div><div class="stage">5 Drawings</div><div class="stage">6 BOM</div></div>
+    <div class="tools"><span class="tb">Auto-flatten</span><span class="tb on">Rotate branch</span><span class="tb">Bend segment</span><span class="tb">Add peg</span><span class="tb">Add label</span><span class="sep"></span><span class="tb">Board 900 × 400 mm</span><span class="sep"></span><span class="tb">PDF 1:1 tiled A3</span><span class="tb">DXF</span><span class="tb">Peg CSV</span></div>
+    <div class="body" style="grid-template-columns: 1fr 200px; height: 430px;">
+      <div class="canvas"><svg viewBox="0 0 760 360" preserveAspectRatio="xMidYMid meet">
+        <rect x="20" y="20" width="720" height="320" fill="url(#grid)" stroke="var(--line)"/>
+        <path stroke="var(--line)" stroke-dasharray="6 4" d="M380 20V340"/><text x="386" y="34" class="m">A3 tile 1 | tile 2</text>
+        <path class="bundle" stroke-width="9" d="M110 130H290"/><path class="bundle" stroke-width="6" d="M290 130H640"/><path class="bundle" stroke-width="5" d="M290 130L360 250H460"/>
+        <rect x="150" y="124" width="90" height="12" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/><text x="150" y="118" class="m">braid 8 mm, 90 long</text>
+        <g class="peg"><circle cx="110" cy="130" r="4"/><circle cx="200" cy="130" r="4"/><circle cx="290" cy="130" r="4"/><circle cx="420" cy="130" r="4"/><circle cx="540" cy="130" r="4"/><circle cx="640" cy="130" r="4"/><circle cx="360" cy="250" r="4"/><circle cx="460" cy="250" r="4"/></g>
+        <rect class="box" x="50" y="105" width="60" height="50"/><circle cx="80" cy="130" r="18" class="hd"/><text x="52" y="98" font-weight="600">J1</text>
+        <rect class="box" x="640" y="110" width="60" height="40"/><text x="644" y="103" font-weight="600">P2</text><rect class="hd" x="652" y="122" width="36" height="16" rx="5"/>
+        <rect class="box" x="460" y="235" width="50" height="30"/><text x="464" y="228" font-weight="600">P3</text>
+        <path class="dim" d="M110 160v20M290 160v20M110 172H290M290 172H640M640 160v20"/><text x="185" y="186">180</text><text x="450" y="186">270</text>
+        <text x="300" y="205" transform="rotate(60 300 205)">140</text><text x="395" y="268">100</text>
+        <rect x="560" y="118" width="30" height="24" fill="var(--panel)" stroke="var(--text)"/><text x="563" y="134" style="font-size:8px">W1-P2</text>
+        <text x="30" y="335" class="m">scale 1:1 · ● peg · lengths locked</text></svg></div>
+      <div class="dock"><h4>Board</h4><div class="pad kv"><span>Size</span><span>900 × 400</span><span>Pegs</span><span>8</span><span>Max spacing</span><span>150 mm</span><span>Fits</span><span class="ok">yes</span></div>
+        <h4>Segment B3</h4><div class="pad kv"><span>Length</span><span>240 mm 🔒</span><span>Angle</span><span>60°</span><span>Bends</span><span>1</span><span>Source</span><span>3D route</span></div>
+        <h4>Sheet</h4><div class="pad tree"><div>☑ Wire IDs at branches</div><div>☑ Label positions</div><div>☑ Connector face views</div><div>☑ Tile alignment marks</div></div></div>
+    </div>
+    <div class="status"><span>Drag a branch to rotate it about its node; segment lengths cannot change here</span><span class="ok" style="margin-left:auto">All lengths match the design</span></div>
+  </div>
+  <p class="note"><b>Formboard stage.</b> The harness is flattened automatically with exact lengths; the user only rotates branches and adds bends to fit the board. Pegs, connector holders with face views, covering extents and label positions are drawn at 1:1 and exported as tiled PDF, DXF and a peg drilling table.</p>
+</section>
+</main>
+<script>
+  const btns = document.querySelectorAll('nav button');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-selected', x === b));
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  }));
+</script>
+</body>
+</html>

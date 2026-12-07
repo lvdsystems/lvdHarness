@@ -1,0 +1,162 @@
+{
+  "format": "lvdharness.harness",
+  "version": 3,
+  "id": "9298d2e2-b6b8-522f-9cb7-681989eedcd5",
+  "part_number": "EX-W3-001",
+  "revision": "A",
+  "title": "Multi-head D38999 harness",
+  "author": "LVD",
+  "status": "draft",
+  "history": [
+    {"revision": "A", "date": "2026-12-04", "author": "LVD", "description": "Example"}
+  ],
+  "board": {"width": 1500, "height": 1800, "peg_spacing": 150},
+  "connectors": [
+    {"id": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "refdes": "P1", "part": {"library": "d38999", "mpn": "D38999/26WD35SN"}, "mate": {"unit": "a32f81d3-7e65-5fff-9a22-bcf79aead2e7", "connector": "3ceefce3-e37a-5b3f-8199-228c0f50b44b"}, "cavities": [{"cavity": "36", "treatment": "plug"}]},
+    {"id": "b14cb676-ef71-59af-b2fe-5b69999417ab", "refdes": "P2", "part": {"library": "d38999", "mpn": "D38999/26WB35SN"}, "mate": {"unit": "02a3029f-5d49-5623-a480-2e774e4d53ba", "connector": "14fb7dc4-e6fd-54c2-a8da-42aa69798062"}, "cavities": [{"cavity": "11", "treatment": "plug"}, {"cavity": "12", "treatment": "plug"}]},
+    {"id": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "refdes": "P3", "part": {"library": "d38999", "mpn": "D38999/26WB35SN"}, "mate": {"unit": "4c1ef892-9f23-5f31-9ee4-9668ed681a04", "connector": "960a4f20-e24e-5328-abd6-f99d6648e512"}, "cavities": [{"cavity": "11", "treatment": "plug"}, {"cavity": "12", "treatment": "plug"}]},
+    {"id": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "refdes": "P4", "part": {"library": "dsub", "mpn": "DE-9S"}, "mate": {"unit": "1dee6c82-5e59-5538-ad00-bd889edf351a", "connector": "a178b977-7cec-597b-a920-bcef60ba1b47"}, "cavities": [{"cavity": "1", "treatment": "empty"}, {"cavity": "4", "treatment": "empty"}, {"cavity": "6", "treatment": "empty"}, {"cavity": "9", "treatment": "empty"}]},
+    {
+      "id": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524",
+      "refdes": "P5",
+      "part": {"library": "d38999", "mpn": "D38999/26WC35SN"},
+      "mate": {"unit": "a20c60ba-9076-58fd-be5f-7f811bbddb32", "connector": "3027a9dc-6df2-5afc-986d-a27dd16f748f"},
+      "cavities": [
+        {"cavity": "9", "treatment": "plug"},
+        {"cavity": "10", "treatment": "plug"},
+        {"cavity": "11", "treatment": "plug"},
+        {"cavity": "12", "treatment": "plug"},
+        {"cavity": "13", "treatment": "plug"},
+        {"cavity": "14", "treatment": "plug"},
+        {"cavity": "15", "treatment": "plug"},
+        {"cavity": "16", "treatment": "plug"},
+        {"cavity": "17", "treatment": "plug"},
+        {"cavity": "18", "treatment": "plug"},
+        {"cavity": "19", "treatment": "plug"},
+        {"cavity": "20", "treatment": "plug"},
+        {"cavity": "21", "treatment": "plug"}
+      ]
+    }
+  ],
+  "splices": [
+    {"id": "a4f1b48d-c14f-5886-a05b-1b7639e09758", "name": "SP1", "kind": "inline"}
+  ],
+  "terminals": [],
+  "cables": [
+    {
+      "id": "b9b4e0d7-64af-501f-8747-ffe6071aa2b9",
+      "name": "C1",
+      "kind": "twisted_pair",
+      "part": {"library": "m27500", "mpn": "M27500-22SB2T23"},
+      "cores": ["517296f6-9b38-5619-91d5-0594316259ce", "bb367c7b-e62b-52ea-9268-2cad81939a8a"],
+      "shield": {"a": {"termination": "pigtail", "to": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "11"}}, "b": {"termination": "floating"}},
+      "impedance": 120,
+      "notes": "head A bus"
+    },
+    {
+      "id": "5b8174c7-788e-59b1-99aa-0f2b06201e25",
+      "name": "C2",
+      "kind": "twisted_pair",
+      "part": {"library": "m27500", "mpn": "M27500-22SB2T23"},
+      "cores": ["ce21c221-ca3f-57b9-aaa4-9fc27997bd83", "f63344b7-9f08-5b4a-80b1-4cd2f7dc2752"],
+      "shield": {"a": {"termination": "pigtail", "to": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "22"}}, "b": {"termination": "floating"}},
+      "impedance": 120,
+      "notes": "head B bus"
+    },
+    {
+      "id": "1881e737-1d79-5f2e-bd4d-269d59b522d4",
+      "name": "C3",
+      "kind": "twisted_quad",
+      "part": {"library": "m27500", "mpn": "M27500-22SB4T23"},
+      "cores": ["f4e3ec54-8c6f-5442-963d-5b2cd38691eb", "c8e992a3-a2a1-54c9-92f6-e1b457ab28ee", "9d025cb6-5e44-5457-80e6-6b341b4ce0aa", "11d4ed58-181e-5ebe-bc5c-41ffebb13e68"],
+      "shield": {"a": {"termination": "pigtail", "to": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "27"}}, "b": {"termination": "floating"}},
+      "impedance": 100,
+      "notes": "Ethernet"
+    }
+  ],
+  "wires": [
+    {"id": "7c5a48cd-e3a6-5e63-81da-0fb937a2ab6c", "name": "W1", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "1"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "1"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-1"}, "color": "BN", "signal": "A_IO1", "length": 1260, "length_mode": "auto"},
+    {"id": "e42975d1-8603-58f3-b93e-8cc96b1368bb", "name": "W2", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "2"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "2"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-2"}, "color": "RD", "signal": "A_IO2", "length": 1260, "length_mode": "auto"},
+    {"id": "ce319edb-2693-5754-968b-698489bbb91b", "name": "W3", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "3"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "3"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-3"}, "color": "OG", "signal": "A_IO3", "length": 1260, "length_mode": "auto"},
+    {"id": "8dd8ae84-d35d-5093-acfe-0134d9a1097c", "name": "W4", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "4"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "4"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-4"}, "color": "YE", "signal": "A_IO4", "length": 1260, "length_mode": "auto"},
+    {"id": "b9c56fc9-9ff9-5983-9ef7-451493711192", "name": "W5", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "5"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-5"}, "color": "GN", "signal": "A_IO5", "length": 1260, "length_mode": "auto"},
+    {"id": "e6c40a20-15e2-5a78-8dce-e77635fa6126", "name": "W6", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "6"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "6"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-6"}, "color": "BU", "signal": "A_IO6", "length": 1260, "length_mode": "auto"},
+    {"id": "1ce0a342-abc7-56de-b035-41ca398e3455", "name": "W7", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "7"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "7"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-7"}, "color": "VT", "signal": "A_IO7", "length": 1260, "length_mode": "auto"},
+    {"id": "02617e69-5549-5c9a-91b7-dfb80f20723e", "name": "W8", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "8"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "8"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-8"}, "color": "GY", "signal": "A_IO8", "length": 1260, "length_mode": "auto"},
+    {"id": "517296f6-9b38-5619-91d5-0594316259ce", "name": "C1.1", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "9"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "9"}, "color": "WH", "signal": "A_BUS+", "length": 1260, "length_mode": "auto", "cable": "b9b4e0d7-64af-501f-8747-ffe6071aa2b9"},
+    {"id": "bb367c7b-e62b-52ea-9268-2cad81939a8a", "name": "C1.2", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "10"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "10"}, "color": "BU", "signal": "A_BUS-", "length": 1260, "length_mode": "auto", "cable": "b9b4e0d7-64af-501f-8747-ffe6071aa2b9"},
+    {"id": "26c90caf-d0c9-583a-87f8-830edcac5191", "name": "W9", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "12"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "1"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-9"}, "color": "WH", "signal": "B_IO1", "length": 1627, "length_mode": "auto"},
+    {"id": "007958cf-9f69-5747-bd60-4957404dd14a", "name": "W10", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "13"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "2"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "B_IO2", "length": 1627, "length_mode": "auto"},
+    {"id": "f0407701-d92c-5c87-b56e-a941757eb77a", "name": "W11", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "14"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "3"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-1"}, "color": "BN", "signal": "B_IO3", "length": 1627, "length_mode": "auto"},
+    {"id": "dbf7b042-1cc5-5c06-b684-92b73123208d", "name": "W12", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "15"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "4"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-2"}, "color": "RD", "signal": "B_IO4", "length": 1627, "length_mode": "auto"},
+    {"id": "00d13f2e-2d67-5230-9f6c-38262608b983", "name": "W13", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "16"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-3"}, "color": "OG", "signal": "B_IO5", "length": 1627, "length_mode": "auto"},
+    {"id": "f582adc3-2ede-51b2-964e-127bc8c41dd7", "name": "W14", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "17"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "6"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-4"}, "color": "YE", "signal": "B_IO6", "length": 1627, "length_mode": "auto"},
+    {"id": "9df95ef2-83ac-5be1-ba67-98bfc7afcaf8", "name": "W15", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "18"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "7"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-5"}, "color": "GN", "signal": "B_IO7", "length": 1627, "length_mode": "auto"},
+    {"id": "d89434aa-f9fd-5587-829d-c9ae3a6a9708", "name": "W16", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "19"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "8"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-6"}, "color": "BU", "signal": "B_IO8", "length": 1627, "length_mode": "auto"},
+    {"id": "ce21c221-ca3f-57b9-aaa4-9fc27997bd83", "name": "C2.1", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "20"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "9"}, "color": "WH", "signal": "B_BUS+", "length": 1627, "length_mode": "auto", "cable": "5b8174c7-788e-59b1-99aa-0f2b06201e25"},
+    {"id": "f63344b7-9f08-5b4a-80b1-4cd2f7dc2752", "name": "C2.2", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "21"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "10"}, "color": "BU", "signal": "B_BUS-", "length": 1627, "length_mode": "auto", "cable": "5b8174c7-788e-59b1-99aa-0f2b06201e25"},
+    {"id": "f4e3ec54-8c6f-5442-963d-5b2cd38691eb", "name": "C3.1", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "23"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "1"}, "color": "WH", "signal": "TX+", "length": 1669, "length_mode": "auto", "cable": "1881e737-1d79-5f2e-bd4d-269d59b522d4"},
+    {"id": "c8e992a3-a2a1-54c9-92f6-e1b457ab28ee", "name": "C3.2", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "24"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "2"}, "color": "BU", "signal": "TX-", "length": 1669, "length_mode": "auto", "cable": "1881e737-1d79-5f2e-bd4d-269d59b522d4"},
+    {"id": "9d025cb6-5e44-5457-80e6-6b341b4ce0aa", "name": "C3.3", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "25"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "3"}, "color": "OG", "signal": "RX+", "length": 1669, "length_mode": "auto", "cable": "1881e737-1d79-5f2e-bd4d-269d59b522d4"},
+    {"id": "11d4ed58-181e-5ebe-bc5c-41ffebb13e68", "name": "C3.4", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "26"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "4"}, "color": "GN", "signal": "RX-", "length": 1669, "length_mode": "auto", "cable": "1881e737-1d79-5f2e-bd4d-269d59b522d4"},
+    {"id": "25bde0d3-9d9e-5faf-90b6-72705bbefedd", "name": "W17", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "28"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-7"}, "color": "VT", "signal": "C_IO1", "length": 1669, "length_mode": "auto"},
+    {"id": "8cf35dab-8d5a-5d83-8092-aeedd58b9e25", "name": "W18", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "29"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "6"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-8"}, "color": "GY", "signal": "C_IO2", "length": 1669, "length_mode": "auto"},
+    {"id": "26c973bc-68fb-54af-ade6-236d60c02fa8", "name": "W19", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "30"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "7"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-9"}, "color": "WH", "signal": "C_IO3", "length": 1669, "length_mode": "auto"},
+    {"id": "fd8f5d7d-9b51-5eba-9149-dea9d7667277", "name": "W20", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "31"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "8"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "C_IO4", "length": 1669, "length_mode": "auto"},
+    {"id": "7613d518-ddc1-58fd-b5ba-599d309786df", "name": "W21", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "32"}, "to": {"connector": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "cavity": "2"}, "part": {"library": "m22759_32", "mpn": "M22759/32-24-1"}, "color": "BN", "signal": "DBG_RXD", "length": 628, "length_mode": "auto"},
+    {"id": "7c240585-447d-5414-9d80-c74581145245", "name": "W22", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "33"}, "to": {"connector": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "cavity": "3"}, "part": {"library": "m22759_32", "mpn": "M22759/32-24-2"}, "color": "RD", "signal": "DBG_TXD", "length": 628, "length_mode": "auto"},
+    {"id": "a736bac3-c6c3-5589-a07b-fa3d2f765a8f", "name": "W23", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "34"}, "to": {"connector": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "cavity": "7"}, "part": {"library": "m22759_32", "mpn": "M22759/32-24-3"}, "color": "OG", "signal": "DBG_RTS", "length": 628, "length_mode": "auto"},
+    {"id": "a2a08765-1f0c-5543-bcd9-1b4159e1df27", "name": "W24", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "35"}, "to": {"connector": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "cavity": "8"}, "part": {"library": "m22759_32", "mpn": "M22759/32-24-4"}, "color": "YE", "signal": "DBG_CTS", "length": 628, "length_mode": "auto"},
+    {"id": "0d808823-0726-5103-a57a-bcde63a32307", "name": "W30", "from": {"connector": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "cavity": "37"}, "to": {"splice": "a4f1b48d-c14f-5886-a05b-1b7639e09758"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "GND", "length": 719, "length_mode": "auto"},
+    {"id": "3c1ed489-36a5-5e90-89ef-797fd0db57b5", "name": "W31", "from": {"splice": "a4f1b48d-c14f-5886-a05b-1b7639e09758"}, "to": {"connector": "b14cb676-ef71-59af-b2fe-5b69999417ab", "cavity": "13"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "GND_P2", "length": 591, "length_mode": "auto"},
+    {"id": "a614227e-81e0-5cbe-91f7-1668d9f92e1e", "name": "W32", "from": {"splice": "a4f1b48d-c14f-5886-a05b-1b7639e09758"}, "to": {"connector": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "cavity": "13"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "GND_P3", "length": 958, "length_mode": "auto"},
+    {"id": "2ddf563e-6a2e-5177-84fe-2b6c79837447", "name": "W33", "from": {"splice": "a4f1b48d-c14f-5886-a05b-1b7639e09758"}, "to": {"connector": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "GND_P4", "length": 691, "length_mode": "auto"},
+    {"id": "e6ecefbc-4506-5eb0-a4f5-3f6c52c62413", "name": "W34", "from": {"splice": "a4f1b48d-c14f-5886-a05b-1b7639e09758"}, "to": {"connector": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "cavity": "22"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "GND_P5", "length": 1000, "length_mode": "auto"}
+  ],
+  "nodes": [
+    {"id": "31f8e6c4-4f7a-5280-9234-61beb70c3785", "name": "N1", "kind": "connector", "ref": "b73a5e9c-468d-5d61-a8fe-14b27a4f1526", "position": {"x": -120, "y": 0}, "position_3d": {"x": -120, "y": 0, "z": 150}},
+    {"id": "fe53ad40-5a58-5088-adf3-6104a58dd257", "name": "T0", "kind": "branch", "position": {"x": 0, "y": 0}, "position_3d": {"x": 0, "y": -0, "z": 150}},
+    {"id": "9060efb4-8f61-5bc8-95c9-aa5efaf5a31f", "name": "T1", "kind": "branch", "position": {"x": 181.2, "y": 23.9}, "position_3d": {"x": 181.2, "y": -23.9, "z": 150}},
+    {"id": "bd1537b3-13dd-556c-b125-95c935bb9832", "name": "T2", "kind": "branch", "position": {"x": 350, "y": 93.8}, "position_3d": {"x": 350, "y": -93.8, "z": 150}},
+    {"id": "29778549-a162-5eb4-baa5-5931fa5ce5e1", "name": "N_SP1", "kind": "splice", "ref": "a4f1b48d-c14f-5886-a05b-1b7639e09758", "position": {"x": 495, "y": 205}, "position_3d": {"x": 495, "y": -205, "z": 150}},
+    {"id": "d97ef8b3-ff75-5969-ad35-57025517a9ee", "name": "T4", "kind": "branch", "position": {"x": 606.2, "y": 350}, "position_3d": {"x": 606.2, "y": -350, "z": 150}},
+    {"id": "93d20210-c5f0-5091-98f8-d21e0db8ba16", "name": "T5", "kind": "branch", "position": {"x": 676.1, "y": 518.8}, "position_3d": {"x": 676.1, "y": -518.8, "z": 150}},
+    {"id": "c3b4a5b6-1020-582b-9b39-d83d2103c3ea", "name": "T6", "kind": "branch", "position": {"x": 700, "y": 700}, "position_3d": {"x": 700, "y": -700, "z": 150}},
+    {"id": "ff1b83bd-289a-57ff-a14f-2c33e665e27f", "name": "N4", "kind": "connector", "ref": "a2bb20cf-b95a-544d-8b45-b087e7ae7fd5", "position": {"x": 241.2, "y": -236.1}, "position_3d": {"x": 241.2, "y": 236.1, "z": 210}},
+    {"id": "b83c3643-0a9d-5c9d-80cc-04ac2feadd5c", "name": "N2", "kind": "connector", "ref": "b14cb676-ef71-59af-b2fe-5b69999417ab", "position": {"x": 936.2, "y": 230}, "position_3d": {"x": 936.2, "y": -230, "z": 90}},
+    {"id": "a7a7efd1-d9e3-5d84-941b-9536789058f0", "name": "N3", "kind": "connector", "ref": "1e7f002a-f0d6-5b4a-8dfe-7818ab2da781", "position": {"x": 900, "y": 960}, "position_3d": {"x": 900, "y": -960, "z": 40}},
+    {"id": "06dedf8d-7bb7-5b5f-9cc7-62d0f7eaff31", "name": "N5", "kind": "connector", "ref": "68dac9d1-5f86-5e5e-a3e2-5fa5d73d5524", "position": {"x": 480, "y": 1000}, "position_3d": {"x": 480, "y": -1000, "z": 40}}
+  ],
+  "segments": [
+    {"id": "48cca234-f5ab-5ab7-9f7a-864fedfb213e", "name": "B1", "a": "31f8e6c4-4f7a-5280-9234-61beb70c3785", "b": "fe53ad40-5a58-5088-adf3-6104a58dd257", "length": 120},
+    {"id": "23805fdf-09e7-5f49-8adb-a620d73ce133", "name": "B2", "a": "fe53ad40-5a58-5088-adf3-6104a58dd257", "b": "9060efb4-8f61-5bc8-95c9-aa5efaf5a31f", "length": 183},
+    {"id": "cad6a902-a28a-5f77-9aba-d19428592b7d", "name": "B3", "a": "9060efb4-8f61-5bc8-95c9-aa5efaf5a31f", "b": "bd1537b3-13dd-556c-b125-95c935bb9832", "length": 183},
+    {"id": "08f2db08-0e71-5407-824d-70bde12309c8", "name": "B4", "a": "bd1537b3-13dd-556c-b125-95c935bb9832", "b": "29778549-a162-5eb4-baa5-5931fa5ce5e1", "length": 183},
+    {"id": "fb4fc9f7-ca3b-5da4-bcc6-80d5a56ea8d0", "name": "B5", "a": "29778549-a162-5eb4-baa5-5931fa5ce5e1", "b": "d97ef8b3-ff75-5969-ad35-57025517a9ee", "length": 183},
+    {"id": "e4f57b2d-8297-564e-a4bc-ce0fcd734d5e", "name": "B6", "a": "d97ef8b3-ff75-5969-ad35-57025517a9ee", "b": "93d20210-c5f0-5091-98f8-d21e0db8ba16", "length": 183},
+    {"id": "0dff70ad-6eb6-52e8-9eac-35eb4ae7b9fe", "name": "B7", "a": "93d20210-c5f0-5091-98f8-d21e0db8ba16", "b": "c3b4a5b6-1020-582b-9b39-d83d2103c3ea", "length": 183},
+    {"id": "d07834fd-651a-526e-9692-3628c01edf20", "name": "B8", "a": "9060efb4-8f61-5bc8-95c9-aa5efaf5a31f", "b": "ff1b83bd-289a-57ff-a14f-2c33e665e27f", "length": 275, "path_3d": [{"x": 211.17333157176452, "y": 96.14807840234778, "z": 190}]},
+    {"id": "8272aac0-0232-53fe-9505-bfacca926ff9", "name": "B9", "a": "d97ef8b3-ff75-5969-ad35-57025517a9ee", "b": "b83c3643-0a9d-5c9d-80cc-04ac2feadd5c", "length": 358, "path_3d": [{"x": 766.2177826491071, "y": -310.00000000000006, "z": 130}]},
+    {"id": "9579fefd-4c9d-5bfd-a01f-a617aa7ed584", "name": "B10", "a": "c3b4a5b6-1020-582b-9b39-d83d2103c3ea", "b": "a7a7efd1-d9e3-5d84-941b-9536789058f0", "length": 359, "path_3d": [{"x": 740, "y": -820, "z": 120}, {"x": 850, "y": -900, "z": 60}]},
+    {"id": "e42420d9-65d3-5fac-bc54-263f4a80129e", "name": "B11", "a": "c3b4a5b6-1020-582b-9b39-d83d2103c3ea", "b": "06dedf8d-7bb7-5b5f-9cc7-62d0f7eaff31", "length": 401, "path_3d": [{"x": 660, "y": -820, "z": 120}, {"x": 530, "y": -920, "z": 60}]}
+  ],
+  "coverings": [
+    {"id": "f11c9de0-441a-5bf0-8347-1ed63853997a", "segment": "23805fdf-09e7-5f49-8adb-a620d73ce133", "part": {"mpn": "GEN-PET-EXP-13"}, "start": 0, "end": 183, "notes": "braided sleeve"},
+    {"id": "77dbbdff-846f-56cb-99f7-5caf7f375302", "segment": "cad6a902-a28a-5f77-9aba-d19428592b7d", "part": {"mpn": "GEN-PET-EXP-13"}, "start": 0, "end": 183, "notes": "braided sleeve"},
+    {"id": "af4b0947-6de0-55b1-8d62-0ef698a48107", "segment": "08f2db08-0e71-5407-824d-70bde12309c8", "part": {"mpn": "GEN-PET-EXP-13"}, "start": 0, "end": 183, "notes": "braided sleeve"},
+    {"id": "eb557431-0162-50be-af01-ffdd4e9a5ed9", "segment": "fb4fc9f7-ca3b-5da4-bcc6-80d5a56ea8d0", "part": {"mpn": "GEN-PET-EXP-13"}, "start": 0, "end": 183, "notes": "braided sleeve"},
+    {"id": "bca3d55c-3fe1-54e7-adab-fe4531d9aa89", "segment": "e4f57b2d-8297-564e-a4bc-ce0fcd734d5e", "part": {"mpn": "GEN-PET-EXP-13"}, "start": 0, "end": 183, "notes": "braided sleeve"},
+    {"id": "1eba88f7-64f3-581c-8baa-2caacb2c8b6d", "segment": "0dff70ad-6eb6-52e8-9eac-35eb4ae7b9fe", "part": {"mpn": "GEN-PET-EXP-13"}, "start": 0, "end": 183, "notes": "braided sleeve"},
+    {"id": "2734be64-2c28-5a50-9d43-ea72cf3bdb47", "segment": "48cca234-f5ab-5ab7-9f7a-864fedfb213e", "part": {"mpn": "M23053/5-108-0"}, "start": 0, "end": 60, "notes": "heat-shrink sleeve"},
+    {"id": "e0f20c0f-978f-5d4e-90d3-3662d6f4d00b", "segment": "9579fefd-4c9d-5bfd-a01f-a617aa7ed584", "part": {"mpn": "GEN-PET-EXP-06"}, "start": 20, "end": 329, "notes": "braided sleeve"},
+    {"id": "ef46345a-63df-52c4-88b2-6b70ba60c3f1", "segment": "e42420d9-65d3-5fac-bc54-263f4a80129e", "part": {"mpn": "GEN-PET-EXP-06"}, "start": 20, "end": 371, "notes": "braided sleeve"},
+    {"id": "47c5747a-ab0f-5ebe-a9f8-4db94064a838", "segment": "8272aac0-0232-53fe-9505-bfacca926ff9", "part": {"mpn": "M23053/5-107-0"}, "start": 250, "end": 353, "notes": "heat-shrink sleeve"},
+    {"id": "cce2c80d-2385-5636-b67f-cf34f0fc665c", "segment": "d07834fd-651a-526e-9692-3628c01edf20", "part": {"mpn": "M23053/5-105-0"}, "start": 200, "end": 270, "notes": "heat-shrink sleeve"}
+  ],
+  "ties": [
+    {"id": "7cdfedfa-889b-57ba-87a5-d6792816236a", "segment": "cad6a902-a28a-5f77-9aba-d19428592b7d", "position": 90, "part": {"mpn": "MS3367-4-9"}},
+    {"id": "2d414e4d-24aa-5ec2-951c-ca452f56b80b", "segment": "fb4fc9f7-ca3b-5da4-bcc6-80d5a56ea8d0", "position": 90, "part": {"mpn": "MS3367-4-9"}},
+    {"id": "beb94d06-73f4-507e-b6e1-6e83ea41876c", "segment": "0dff70ad-6eb6-52e8-9eac-35eb4ae7b9fe", "position": 90, "part": {"mpn": "MS3367-4-9"}}
+  ],
+  "items": []
+}

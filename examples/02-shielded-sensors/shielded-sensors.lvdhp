@@ -1,0 +1,15 @@
+{
+  "format": "lvdharness.project",
+  "version": 1,
+  "id": "cfb44f11-497e-5de5-a1a4-d733c6426f44",
+  "name": "Shielded sensors",
+  "description": "D-Sub controller to two sensors with shielded twisted pairs and a power splice",
+  "settings": {"length_unit": "mm", "gauge_display": "awg"},
+  "libraries": [],
+  "units": [
+    {"id": "60783252-48c6-572b-80c3-dea97edb3599", "refdes": "A1", "name": "Controller", "connectors": [{"id": "32782ebb-3ed8-59fd-abd7-d2fef7b9d7f8", "refdes": "J1", "part": {"library": "dsub", "mpn": "DA-15P"}}]},
+    {"id": "52530edd-3947-5189-adb0-d34af0e2d697", "refdes": "A2", "name": "Sensor A", "connectors": [{"id": "0eef0500-51b6-5cfb-a680-138d46ec91b7", "refdes": "J1", "part": {"library": "dsub", "mpn": "DE-9P"}}]},
+    {"id": "17c418cd-53ac-5b39-867b-cd9b2791a1f6", "refdes": "A3", "name": "Sensor B", "connectors": [{"id": "6cfc3ca6-3a88-5e59-93f1-2481f102c7ce", "refdes": "J1", "part": {"library": "dsub", "mpn": "DE-9P"}}]}
+  ],
+  "harnesses": ["harnesses/W2.lvdhw"]
+}

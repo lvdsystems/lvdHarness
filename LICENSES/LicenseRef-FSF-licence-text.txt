@@ -1,0 +1,4 @@
+Licence texts published by the Free Software Foundation (for example the GNU Lesser General Public License, version 3,
+shipped in installer/third-party-licences/) carry this permission notice:
+
+  Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.

@@ -1,0 +1,58 @@
+{
+  "format": "lvdharness.parts",
+  "version": 1,
+  "parts": [
+    {
+      "kind": "consumable",
+      "mpn": "MS3367-4-9",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS3367 / SAE AS33671 cable tie",
+      "description": "Cable tie, miniature, nylon 6.6, natural",
+      "attributes": {
+        "consumable_type": "cable_tie",
+        "bundle_min_mm": 1.6,
+        "bundle_max_mm": 16,
+        "to_verify": "dash number to type mapping and bundle diameter range: TO VERIFY against MS3367 / SAE AS33671"
+      }
+    },
+    {
+      "kind": "consumable",
+      "mpn": "MS3367-5-9",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS3367 / SAE AS33671 cable tie",
+      "description": "Cable tie, intermediate, nylon 6.6, natural",
+      "attributes": {
+        "consumable_type": "cable_tie",
+        "bundle_min_mm": 1.6,
+        "bundle_max_mm": 25,
+        "to_verify": "dash number to type mapping and bundle diameter range: TO VERIFY against MS3367 / SAE AS33671"
+      }
+    },
+    {
+      "kind": "consumable",
+      "mpn": "MS3367-1-9",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS3367 / SAE AS33671 cable tie",
+      "description": "Cable tie, standard, nylon 6.6, natural",
+      "attributes": {
+        "consumable_type": "cable_tie",
+        "bundle_min_mm": 1.6,
+        "bundle_max_mm": 51,
+        "to_verify": "dash number to type mapping and bundle diameter range: TO VERIFY against MS3367 / SAE AS33671"
+      }
+    },
+    {
+      "kind": "consumable",
+      "mpn": "MS3367-3-9",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MS3367 / SAE AS33671 cable tie",
+      "description": "Cable tie, heavy, nylon 6.6, natural",
+      "attributes": {
+        "consumable_type": "cable_tie",
+        "bundle_min_mm": 4.8,
+        "bundle_max_mm": 102,
+        "to_verify": "dash number to type mapping and bundle diameter range: TO VERIFY against MS3367 / SAE AS33671"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+version = 1
+
+# Source files carry only the SPDX-License-Identifier header; the copyright holder is declared here.
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 LVD Systems S.r.l. and contributors"
+
+# Files that cannot carry a header (JSON, Markdown, configuration, sample data).
+[[annotations]]
+path = ["*.md", "docs/**", "data/**/*.json", "tests/data/**", "examples/**", "vcpkg.json", "vcpkg-configuration.json",
+        "CMakePresets.json", ".gitignore", ".gitattributes", ".clang-format", ".clang-tidy", "REUSE.toml",
+        ".github/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 LVD Systems S.r.l. and contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The licence texts themselves.
+[[annotations]]
+path = ["LICENSE"]
+precedence = "override"
+SPDX-FileCopyrightText = "2004 The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Licence texts of Qt (LGPL-3.0 and the GPL-3.0 it supplements), shipped in the installer next to
+# THIRD-PARTY-NOTICES.txt.
+[[annotations]]
+path = ["installer/third-party-licences/LGPL-3.0-only.txt", "installer/third-party-licences/GPL-3.0-only.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2007 Free Software Foundation, Inc."
+SPDX-License-Identifier = "LicenseRef-FSF-licence-text"
+
+# Generated translation catalogue, sample data in binary formats.
+[[annotations]]
+path = ["i18n/**", "tests/data/**/*.xlsx"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 LVD Systems S.r.l. and contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Overlay port: Lua 5.4.8 (vcpkg port scripts and a patch to the MIT-licensed Lua sources).
+[[annotations]]
+path = ["vcpkg-overlay/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Microsoft Corporation; Lua.org, PUC-Rio; 2026 LVD Systems S.r.l."
+SPDX-License-Identifier = "MIT"

@@ -1,0 +1,49 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    },
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "architecture": { "value": "x64", "strategy": "external" },
+      "cacheVariables": { "VCPKG_TARGET_TRIPLET": "x64-windows" }
+    },
+    {
+      "name": "linux-base",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "VCPKG_TARGET_TRIPLET": "x64-linux-dynamic" }
+    },
+    { "name": "windows-debug",   "inherits": "windows-base", "displayName": "Windows Debug",   "cacheVariables": { "CMAKE_DEFAULT_BUILD_TYPE": "Debug" } },
+    { "name": "windows-release", "inherits": "windows-base", "displayName": "Windows Release", "cacheVariables": { "CMAKE_DEFAULT_BUILD_TYPE": "Release", "LVD_DEV_DATA_FALLBACK": "OFF" } },
+    { "name": "linux-debug",     "inherits": "linux-base",   "displayName": "Linux Debug",     "cacheVariables": { "CMAKE_DEFAULT_BUILD_TYPE": "Debug" } },
+    { "name": "linux-release",   "inherits": "linux-base",   "displayName": "Linux Release",   "cacheVariables": { "CMAKE_DEFAULT_BUILD_TYPE": "Release", "LVD_DEV_DATA_FALLBACK": "OFF" } },
+    { "name": "linux-asan",      "inherits": "linux-base",   "displayName": "Linux ASan/UBSan", "cacheVariables": { "CMAKE_DEFAULT_BUILD_TYPE": "Debug", "LVD_SANITIZE": "ON" } }
+  ],
+  "buildPresets": [
+    { "name": "windows-debug",   "configurePreset": "windows-debug",   "configuration": "Debug" },
+    { "name": "windows-release", "configurePreset": "windows-release", "configuration": "Release" },
+    { "name": "linux-debug",     "configurePreset": "linux-debug",     "configuration": "Debug" },
+    { "name": "linux-release",   "configurePreset": "linux-release",   "configuration": "Release" },
+    { "name": "linux-asan",      "configurePreset": "linux-asan",      "configuration": "Debug" }
+  ],
+  "testPresets": [
+    { "name": "windows-debug",   "configurePreset": "windows-debug",   "configuration": "Debug",   "output": { "outputOnFailure": true } },
+    { "name": "windows-release", "configurePreset": "windows-release", "configuration": "Release", "output": { "outputOnFailure": true }, "environment": { "LVDHARNESS_DATA": "${sourceDir}/data" } },
+    { "name": "linux-debug",     "configurePreset": "linux-debug",     "configuration": "Debug",   "output": { "outputOnFailure": true } },
+    { "name": "linux-release",   "configurePreset": "linux-release",   "configuration": "Release", "output": { "outputOnFailure": true }, "environment": { "LVDHARNESS_DATA": "${sourceDir}/data" } },
+    { "name": "linux-asan",      "configurePreset": "linux-asan",      "configuration": "Debug",   "output": { "outputOnFailure": true } }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "format": "lvdharness.parts",
+  "version": 1,
+  "parts": [
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-101-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 3/64 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 1.17,
+        "id_min_mm": 0.58,
+        "wall_mm": 0.41,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-102-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 1/16 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 1.6,
+        "id_min_mm": 0.79,
+        "wall_mm": 0.41,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-103-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 3/32 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 2.36,
+        "id_min_mm": 1.17,
+        "wall_mm": 0.41,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-104-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 1/8 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 3.17,
+        "id_min_mm": 1.57,
+        "wall_mm": 0.51,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-105-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 3/16 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 4.75,
+        "id_min_mm": 2.36,
+        "wall_mm": 0.51,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-106-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 1/4 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 6.35,
+        "id_min_mm": 3.17,
+        "wall_mm": 0.64,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-107-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 3/8 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 9.52,
+        "id_min_mm": 4.75,
+        "wall_mm": 0.64,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-108-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 1/2 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 12.7,
+        "id_min_mm": 6.35,
+        "wall_mm": 0.64,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-109-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 3/4 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 19.05,
+        "id_min_mm": 9.52,
+        "wall_mm": 0.76,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-110-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 1 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 25.4,
+        "id_min_mm": 12.7,
+        "wall_mm": 0.76,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-111-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 1-1/2 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 38.1,
+        "id_min_mm": 19.05,
+        "wall_mm": 0.89,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "M23053/5-112-0",
+      "manufacturer": "MIL-spec (various)",
+      "family": "MIL-DTL-23053/5 Class 1 heat-shrink tubing",
+      "description": "Heat-shrink tubing, polyolefin, 2:1, black, size 2 in",
+      "attributes": {
+        "covering_type": "heat_shrink",
+        "shrink_ratio": 2,
+        "id_max_mm": 50.8,
+        "id_min_mm": 25.4,
+        "wall_mm": 0.89,
+        "color": "BK",
+        "uom": "m",
+        "to_verify": "dash number to size mapping, id_min_mm, id_max_mm and wall_mm: TO VERIFY against the MIL-DTL-23053/5 slash sheet"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PET-EXP-03",
+      "manufacturer": "Generic",
+      "family": "Expandable braided sleeving, PET",
+      "description": "Expandable braided sleeving, PET monofilament, nominal 3 mm",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "braid",
+        "id_min_mm": 1.5,
+        "id_max_mm": 5,
+        "wall_mm": 0.3,
+        "uom": "m",
+        "to_verify": "generic record: id_min_mm, id_max_mm and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PET-EXP-06",
+      "manufacturer": "Generic",
+      "family": "Expandable braided sleeving, PET",
+      "description": "Expandable braided sleeving, PET monofilament, nominal 6 mm",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "braid",
+        "id_min_mm": 3,
+        "id_max_mm": 10,
+        "wall_mm": 0.3,
+        "uom": "m",
+        "to_verify": "generic record: id_min_mm, id_max_mm and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PET-EXP-10",
+      "manufacturer": "Generic",
+      "family": "Expandable braided sleeving, PET",
+      "description": "Expandable braided sleeving, PET monofilament, nominal 10 mm",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "braid",
+        "id_min_mm": 6,
+        "id_max_mm": 16,
+        "wall_mm": 0.3,
+        "uom": "m",
+        "to_verify": "generic record: id_min_mm, id_max_mm and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PET-EXP-13",
+      "manufacturer": "Generic",
+      "family": "Expandable braided sleeving, PET",
+      "description": "Expandable braided sleeving, PET monofilament, nominal 13 mm",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "braid",
+        "id_min_mm": 8,
+        "id_max_mm": 19,
+        "wall_mm": 0.3,
+        "uom": "m",
+        "to_verify": "generic record: id_min_mm, id_max_mm and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PET-EXP-19",
+      "manufacturer": "Generic",
+      "family": "Expandable braided sleeving, PET",
+      "description": "Expandable braided sleeving, PET monofilament, nominal 19 mm",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "braid",
+        "id_min_mm": 12,
+        "id_max_mm": 28,
+        "wall_mm": 0.3,
+        "uom": "m",
+        "to_verify": "generic record: id_min_mm, id_max_mm and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PET-EXP-25",
+      "manufacturer": "Generic",
+      "family": "Expandable braided sleeving, PET",
+      "description": "Expandable braided sleeving, PET monofilament, nominal 25 mm",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "braid",
+        "id_min_mm": 16,
+        "id_max_mm": 38,
+        "wall_mm": 0.3,
+        "uom": "m",
+        "to_verify": "generic record: id_min_mm, id_max_mm and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PA-CONV-NW07",
+      "manufacturer": "Generic",
+      "family": "Convoluted tubing, polyamide, slit",
+      "description": "Convoluted tubing, polyamide 6, slit, NW 7",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "tube",
+        "id_min_mm": 7,
+        "id_max_mm": 7,
+        "od_mm": 10.0,
+        "wall_mm": 0.4,
+        "uom": "m",
+        "to_verify": "generic record: inner and outer diameters and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PA-CONV-NW10",
+      "manufacturer": "Generic",
+      "family": "Convoluted tubing, polyamide, slit",
+      "description": "Convoluted tubing, polyamide 6, slit, NW 10",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "tube",
+        "id_min_mm": 10,
+        "id_max_mm": 10,
+        "od_mm": 13.0,
+        "wall_mm": 0.4,
+        "uom": "m",
+        "to_verify": "generic record: inner and outer diameters and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PA-CONV-NW13",
+      "manufacturer": "Generic",
+      "family": "Convoluted tubing, polyamide, slit",
+      "description": "Convoluted tubing, polyamide 6, slit, NW 13",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "tube",
+        "id_min_mm": 13,
+        "id_max_mm": 13,
+        "od_mm": 15.8,
+        "wall_mm": 0.4,
+        "uom": "m",
+        "to_verify": "generic record: inner and outer diameters and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PA-CONV-NW17",
+      "manufacturer": "Generic",
+      "family": "Convoluted tubing, polyamide, slit",
+      "description": "Convoluted tubing, polyamide 6, slit, NW 17",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "tube",
+        "id_min_mm": 17,
+        "id_max_mm": 17,
+        "od_mm": 21.2,
+        "wall_mm": 0.4,
+        "uom": "m",
+        "to_verify": "generic record: inner and outer diameters and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    },
+    {
+      "kind": "covering",
+      "mpn": "GEN-PA-CONV-NW23",
+      "manufacturer": "Generic",
+      "family": "Convoluted tubing, polyamide, slit",
+      "description": "Convoluted tubing, polyamide 6, slit, NW 23",
+      "attributes": {
+        "default_model": true,
+        "covering_type": "tube",
+        "id_min_mm": 23,
+        "id_max_mm": 23,
+        "od_mm": 28.5,
+        "wall_mm": 0.4,
+        "uom": "m",
+        "to_verify": "generic record: inner and outer diameters and wall_mm are typical values, TO VERIFY against the chosen product"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "format": "lvdharness.parts",
+  "version": 1,
+  "parts": [
+    {"kind": "contact", "mpn": "M39029/64-369", "manufacturer": "MIL-spec (various)", "family": "MIL-DTL-24308 crimp contact", "description": "Crimp pin contact, size 20, for D-Sub (preliminary record)", "attributes": {"size": "20", "gender": "pin", "awg": [20, 24], "strip_mm": 3.2, "crimp_tool": "M22520/2-01", "positioner": "M22520/2-08", "to_verify": "strip_mm, crimp_tool and positioner: TO VERIFY against the M39029/64 slash sheet"}},
+    {"kind": "contact", "mpn": "M39029/63-368", "manufacturer": "MIL-spec (various)", "family": "MIL-DTL-24308 crimp contact", "description": "Crimp socket contact, size 20, for D-Sub (preliminary record)", "attributes": {"size": "20", "gender": "socket", "awg": [20, 24], "strip_mm": 3.2, "crimp_tool": "M22520/2-01", "positioner": "M22520/2-08", "to_verify": "strip_mm, crimp_tool and positioner: TO VERIFY against the M39029/63 slash sheet"}}
+  ]
+}

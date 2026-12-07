@@ -1,0 +1,9 @@
+91 arrangements written to d:\D\lvdHarness\data\libraries\builtin\connectors\d38999.data.lua; 8 rejected
+9-7 (pages [21]): 3 coordinates, summary says 7; groups [{'count': 7, 'size': '22D', 'location': 'All'}]
+19-23 (pages [72, 73, 74]): 87 coordinates, summary says 88; groups [{'count': 88, 'size': '23-22', 'location': 'All'}]
+21-29 (pages [96]): 26 coordinates, summary says 27; groups [{'count': 4, 'size': '12', 'location': '20, 22, 23, 25'}, {'count': 4, 'size': '16', 'location': '21, 24, 26, 27'}, {'count': 19, 'size': '20', 'location': 'All others NOTES: 1. Trademark and 21-29 shall appear in available space. Contact identifying letter shall be located so as to identify relative contact. 2. The size 16 contact cavities are not located on the centerline of the arrangement. The size 16 contact cavities are positioned .003 below the centerline.'}]
+23-32: accepted with correction: duplicate ID J read as j
+23-55: accepted with correction: duplicate ID J read as j
+25-20 (pages [146, 147]): size 12: 2 assigned, summary says 4; groups [{'count': 3, 'size': '8 twinax', 'location': 'A,H,K'}, {'count': 4, 'size': '12', 'location': '2 ,3'}, {'count': 13, 'size': '16', 'location': 'C,D,E,F, J,M,N,P, R,T,U,Y, Z'}, {'count': 10, 'size': '20', 'location': 'B,G,L,S, V,X,1,4, 6, 7'}]
+25-21 (pages [148, 149]): size 12: 2 assigned, summary says 4; groups [{'count': 3, 'size': '8 twinax', 'location': 'A,H,K'}, {'count': 4, 'size': '12', 'location': '2 ,3'}, {'count': 13, 'size': '16', 'location': 'C,D,E,F, J,M,N,P, R,T,U,Y, Z'}, {'count': 10, 'size': '20', 'location': 'B,G,L,S, V,X,1,4, 6, 7'}]
+25-46 (pages [164, 165]): cannot read location 'I AA, v, x, y'; groups [{'count': 2, 'size': '8 coax', 'location': 'z, w'}, {'count': 366, 'size': '4', 'location': 'I AA, v, x, y'}, {'count': 40, 'size': '20', 'location': 'All others'}]

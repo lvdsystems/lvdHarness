@@ -1,0 +1,44 @@
+{
+  "format": "lvdharness.harness",
+  "version": 3,
+  "id": "d0c40031-66a3-5503-8d77-4ccc303e6bfd",
+  "part_number": "EX-W1-001",
+  "revision": "A",
+  "title": "DB9 to DB9 straight cable",
+  "author": "LVD",
+  "status": "draft",
+  "history": [
+    {"revision": "A", "date": "2026-12-04", "author": "LVD", "description": "Example"}
+  ],
+  "connectors": [
+    {"id": "2f943e55-e282-59cc-ac6a-910bb0456702", "refdes": "P1", "part": {"library": "dsub", "mpn": "DE-9S"}, "mate": {"unit": "42f99ee4-16ec-5bb3-9f14-a85a1622f5f7", "connector": "4b8ccc99-25b7-5c29-a7d2-a28d805a34ad"}},
+    {"id": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "refdes": "P2", "part": {"library": "dsub", "mpn": "DE-9P"}, "mate": {"unit": "026b51e6-893e-5bc6-9d37-2883bac21881", "connector": "80929417-df7a-56f4-b545-aec96aff9b1c"}}
+  ],
+  "splices": [],
+  "terminals": [],
+  "cables": [],
+  "wires": [
+    {"id": "b5d5bd03-1bbd-530e-9906-72b416297627", "name": "W1", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "1"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "1"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-1"}, "color": "BN", "signal": "DCD", "length": 1057, "length_mode": "auto"},
+    {"id": "9c7730e1-e354-52be-8323-5f78d943d70f", "name": "W2", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "2"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "2"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-2"}, "color": "RD", "signal": "RXD", "length": 1057, "length_mode": "auto"},
+    {"id": "5023bb18-b758-56eb-8b0a-916e647ecdc8", "name": "W3", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "3"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "3"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-3"}, "color": "OG", "signal": "TXD", "length": 1057, "length_mode": "auto"},
+    {"id": "66791713-7415-56f8-849c-7b10e5826c6d", "name": "W4", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "4"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "4"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-4"}, "color": "YE", "signal": "DTR", "length": 1057, "length_mode": "auto"},
+    {"id": "12ab83ff-96ee-57be-9ec2-913b0c199434", "name": "W5", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "5"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-5"}, "color": "GN", "signal": "GND", "length": 1057, "length_mode": "auto"},
+    {"id": "e8814693-04af-5b78-a916-7ee60670e828", "name": "W6", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "6"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "6"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-6"}, "color": "BU", "signal": "DSR", "length": 1057, "length_mode": "auto"},
+    {"id": "2335db8a-bef1-5ca9-90a3-a6410c193ef2", "name": "W7", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "7"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "7"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-7"}, "color": "VT", "signal": "RTS", "length": 1057, "length_mode": "auto"},
+    {"id": "d60f5659-e4b4-50d4-8487-71c413db0c1d", "name": "W8", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "8"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "8"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-8"}, "color": "GY", "signal": "CTS", "length": 1057, "length_mode": "auto"},
+    {"id": "83aede4c-3bb1-5067-8598-fa878e00f993", "name": "W9", "from": {"connector": "2f943e55-e282-59cc-ac6a-910bb0456702", "cavity": "9"}, "to": {"connector": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "cavity": "9"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-9"}, "color": "WH", "signal": "RI", "length": 1057, "length_mode": "auto"}
+  ],
+  "nodes": [
+    {"id": "c02e29d9-cbbb-5ceb-ad21-7dff9e56dad2", "name": "N1", "kind": "connector", "ref": "2f943e55-e282-59cc-ac6a-910bb0456702", "position": {"x": 0, "y": 0}, "position_3d": {"x": 0, "y": 0, "z": 100}},
+    {"id": "ca461885-fb29-5c92-a430-3d0139f2b0d9", "name": "N2", "kind": "connector", "ref": "3dbdff3c-a5e7-5a1b-9fde-f91ac55728c2", "position": {"x": 1000, "y": 0}, "position_3d": {"x": 1000, "y": 0, "z": 100}}
+  ],
+  "segments": [
+    {"id": "f60df167-def5-53cd-9023-3feb9eb0ba0e", "name": "B1", "a": "c02e29d9-cbbb-5ceb-ad21-7dff9e56dad2", "b": "ca461885-fb29-5c92-a430-3d0139f2b0d9", "length": 1007, "path_3d": [{"x": 500, "y": 0, "z": 40}]}
+  ],
+  "coverings": [
+    {"id": "f29029e5-9731-5364-8164-2af8f39ee6a0", "segment": "f60df167-def5-53cd-9023-3feb9eb0ba0e", "part": {"mpn": "M23053/5-105-0"}, "start": 0, "end": 40, "notes": "heat-shrink sleeve"},
+    {"id": "1c0fa253-ff3f-5013-b93f-361553230c97", "segment": "f60df167-def5-53cd-9023-3feb9eb0ba0e", "part": {"mpn": "M23053/5-105-0"}, "start": 960, "end": 1000, "notes": "heat-shrink sleeve"},
+    {"id": "6753edd8-7394-5698-9b4e-b28f488fc536", "segment": "f60df167-def5-53cd-9023-3feb9eb0ba0e", "part": {"mpn": "GEN-PET-EXP-06"}, "start": 60, "end": 940, "notes": "braided sleeve"}
+  ],
+  "items": []
+}

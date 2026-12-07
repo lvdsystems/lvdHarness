@@ -1,0 +1,14 @@
+{
+  "format": "lvdharness.project",
+  "version": 1,
+  "id": "0d1e2f30-4a5b-4c6d-8e7f-901a2b3c4d5e",
+  "name": "Demo system",
+  "description": "Sample project used by the round-trip tests",
+  "settings": {"length_unit": "mm", "gauge_display": "awg"},
+  "libraries": ["libraries"],
+  "units": [
+    {"id": "a0000000-0000-4000-8000-000000000001", "refdes": "A1", "name": "Power unit", "connectors": [{"id": "a0000000-0000-4000-8000-000000000011", "refdes": "J1", "part": {"library": "dsub", "mpn": "DE-9P"}}]},
+    {"id": "a0000000-0000-4000-8000-000000000002", "refdes": "A2", "name": "Computer", "connectors": [{"id": "a0000000-0000-4000-8000-000000000021", "refdes": "J1", "part": {"library": "dsub", "mpn": "DA-15P"}}]}
+  ],
+  "harnesses": ["harnesses/W1.lvdhw"]
+}

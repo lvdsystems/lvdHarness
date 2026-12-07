@@ -1,0 +1,117 @@
+{
+  "format": "lvdharness.harness",
+  "version": 3,
+  "id": "92d6e109-6b6a-527f-a2da-bc36ad339b06",
+  "part_number": "EX-W2-001",
+  "revision": "A",
+  "title": "Controller to two sensors, shielded pairs",
+  "author": "LVD",
+  "status": "draft",
+  "history": [
+    {"revision": "A", "date": "2026-12-04", "author": "LVD", "description": "Example"}
+  ],
+  "connectors": [
+    {
+      "id": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b",
+      "refdes": "P1",
+      "part": {"library": "dsub", "mpn": "DA-15S"},
+      "mate": {"unit": "60783252-48c6-572b-80c3-dea97edb3599", "connector": "32782ebb-3ed8-59fd-abd7-d2fef7b9d7f8"},
+      "cavities": [
+        {"cavity": "8", "treatment": "empty"},
+        {"cavity": "11", "treatment": "empty"},
+        {"cavity": "12", "treatment": "empty"},
+        {"cavity": "13", "treatment": "empty"},
+        {"cavity": "14", "treatment": "empty"},
+        {"cavity": "15", "treatment": "empty"}
+      ]
+    },
+    {
+      "id": "9aae675a-000b-517f-a4cf-c0fc11dd7327",
+      "refdes": "P2",
+      "part": {"library": "dsub", "mpn": "DE-9S"},
+      "mate": {"unit": "52530edd-3947-5189-adb0-d34af0e2d697", "connector": "0eef0500-51b6-5cfb-a680-138d46ec91b7"},
+      "cavities": [
+        {"cavity": "4", "treatment": "empty"},
+        {"cavity": "6", "treatment": "empty"},
+        {"cavity": "7", "treatment": "empty"},
+        {"cavity": "8", "treatment": "empty"},
+        {"cavity": "9", "treatment": "empty"}
+      ]
+    },
+    {
+      "id": "01491ea9-a1b7-556d-9553-6ef7b49937b0",
+      "refdes": "P3",
+      "part": {"library": "dsub", "mpn": "DE-9S"},
+      "mate": {"unit": "17c418cd-53ac-5b39-867b-cd9b2791a1f6", "connector": "6cfc3ca6-3a88-5e59-93f1-2481f102c7ce"},
+      "cavities": [
+        {"cavity": "4", "treatment": "empty"},
+        {"cavity": "6", "treatment": "empty"},
+        {"cavity": "7", "treatment": "empty"},
+        {"cavity": "8", "treatment": "empty"},
+        {"cavity": "9", "treatment": "empty"}
+      ]
+    }
+  ],
+  "splices": [
+    {"id": "07775988-6dd8-57f8-a392-ea6c3c246dad", "name": "SP1", "kind": "inline"}
+  ],
+  "terminals": [],
+  "cables": [
+    {
+      "id": "93476b0a-06cb-5641-9d4f-bf64c2aa93ff",
+      "name": "C1",
+      "kind": "twisted_pair",
+      "part": {"library": "m27500", "mpn": "M27500-22SB2T23"},
+      "cores": ["94c0ec37-5591-5a58-9801-d3bdcc4e9e51", "a5b07448-4df8-5660-b636-a9b55b060ae6"],
+      "shield": {"a": {"termination": "pigtail", "to": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "4"}}, "b": {"termination": "floating"}},
+      "impedance": 100,
+      "notes": "sensor A"
+    },
+    {
+      "id": "93fe1eca-bf0f-530d-be3c-892d46176f13",
+      "name": "C2",
+      "kind": "twisted_pair",
+      "part": {"library": "m27500", "mpn": "M27500-22SB2T23"},
+      "cores": ["11ca98eb-d949-5637-8164-3b62a9bfb5ae", "c2707fb5-d380-5734-838e-1ff89e87e9cc"],
+      "shield": {"a": {"termination": "pigtail", "to": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "7"}}, "b": {"termination": "floating"}},
+      "impedance": 100,
+      "notes": "sensor B"
+    }
+  ],
+  "wires": [
+    {"id": "15cfebe3-6722-5990-9c94-258112acaab4", "name": "W1", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "1"}, "to": {"splice": "07775988-6dd8-57f8-a392-ea6c3c246dad"}, "part": {"library": "m22759_32", "mpn": "M22759/32-20-2"}, "color": "RD", "signal": "28V", "length": 520, "length_mode": "auto"},
+    {"id": "25b178e0-9fb8-5121-a831-b71422edb1ae", "name": "W2", "from": {"splice": "07775988-6dd8-57f8-a392-ea6c3c246dad"}, "to": {"connector": "9aae675a-000b-517f-a4cf-c0fc11dd7327", "cavity": "1"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-2"}, "color": "RD", "signal": "28V_A", "length": 436, "length_mode": "auto"},
+    {"id": "9b955139-ea43-5d98-a5cb-62db8e967628", "name": "W3", "from": {"splice": "07775988-6dd8-57f8-a392-ea6c3c246dad"}, "to": {"connector": "01491ea9-a1b7-556d-9553-6ef7b49937b0", "cavity": "1"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-2"}, "color": "RD", "signal": "28V_B", "length": 486, "length_mode": "auto"},
+    {"id": "c1623661-c779-5319-918a-0dd7be41eab0", "name": "W4", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "9"}, "to": {"connector": "9aae675a-000b-517f-a4cf-c0fc11dd7327", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "RTN_A", "length": 906, "length_mode": "auto"},
+    {"id": "edaddbd9-38a9-5b9f-b574-d8ff6c9be526", "name": "W5", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "10"}, "to": {"connector": "01491ea9-a1b7-556d-9553-6ef7b49937b0", "cavity": "5"}, "part": {"library": "m22759_32", "mpn": "M22759/32-22-0"}, "color": "BK", "signal": "RTN_B", "length": 956, "length_mode": "auto"},
+    {"id": "94c0ec37-5591-5a58-9801-d3bdcc4e9e51", "name": "C1.1", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "2"}, "to": {"connector": "9aae675a-000b-517f-a4cf-c0fc11dd7327", "cavity": "2"}, "color": "WH", "signal": "SENS_A+", "length": 906, "length_mode": "auto", "cable": "93476b0a-06cb-5641-9d4f-bf64c2aa93ff"},
+    {"id": "a5b07448-4df8-5660-b636-a9b55b060ae6", "name": "C1.2", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "3"}, "to": {"connector": "9aae675a-000b-517f-a4cf-c0fc11dd7327", "cavity": "3"}, "color": "BU", "signal": "SENS_A-", "length": 906, "length_mode": "auto", "cable": "93476b0a-06cb-5641-9d4f-bf64c2aa93ff"},
+    {"id": "11ca98eb-d949-5637-8164-3b62a9bfb5ae", "name": "C2.1", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "5"}, "to": {"connector": "01491ea9-a1b7-556d-9553-6ef7b49937b0", "cavity": "2"}, "color": "WH", "signal": "SENS_B+", "length": 956, "length_mode": "auto", "cable": "93fe1eca-bf0f-530d-be3c-892d46176f13"},
+    {"id": "c2707fb5-d380-5734-838e-1ff89e87e9cc", "name": "C2.2", "from": {"connector": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "cavity": "6"}, "to": {"connector": "01491ea9-a1b7-556d-9553-6ef7b49937b0", "cavity": "3"}, "color": "BU", "signal": "SENS_B-", "length": 956, "length_mode": "auto", "cable": "93fe1eca-bf0f-530d-be3c-892d46176f13"}
+  ],
+  "nodes": [
+    {"id": "29f3006b-a61c-5c5a-84bd-1f54f8cb9607", "name": "N1", "kind": "connector", "ref": "f2f41d58-246a-5c23-a2dc-7e0a06e4147b", "position": {"x": 0, "y": 0}, "position_3d": {"x": 0, "y": 0, "z": 80}},
+    {"id": "eab1c6fb-2b0d-55ea-893f-c2ce157c28e6", "name": "N2", "kind": "branch", "position": {"x": 350, "y": 0}, "position_3d": {"x": 350, "y": 0, "z": 80}},
+    {"id": "6318c128-57d4-5795-9bbb-7ca5a1c0b1d4", "name": "N3", "kind": "splice", "ref": "07775988-6dd8-57f8-a392-ea6c3c246dad", "position": {"x": 470, "y": 0}, "position_3d": {"x": 470, "y": 0, "z": 80}},
+    {"id": "74288705-dd4c-510c-a392-a8f12db8b928", "name": "N4", "kind": "connector", "ref": "9aae675a-000b-517f-a4cf-c0fc11dd7327", "position": {"x": 800, "y": -200}, "position_3d": {"x": 800, "y": 200, "z": 80}},
+    {"id": "6cd96676-eb3e-54d8-b8e0-778e1eb08e36", "name": "N5", "kind": "branch", "position": {"x": 620, "y": 120}, "position_3d": {"x": 620, "y": -120, "z": 80}},
+    {"id": "70316fde-568d-58ab-bd0f-a53817cc5145", "name": "N6", "kind": "connector", "ref": "01491ea9-a1b7-556d-9553-6ef7b49937b0", "position": {"x": 820, "y": 260}, "position_3d": {"x": 820, "y": -260, "z": 80}}
+  ],
+  "segments": [
+    {"id": "8379d79b-60be-5bb1-936c-cf2bc061bf39", "name": "B1", "a": "29f3006b-a61c-5c5a-84bd-1f54f8cb9607", "b": "eab1c6fb-2b0d-55ea-893f-c2ce157c28e6", "length": 350},
+    {"id": "09d2b265-ea71-5864-a3a2-aae1b06854fd", "name": "B2", "a": "eab1c6fb-2b0d-55ea-893f-c2ce157c28e6", "b": "6318c128-57d4-5795-9bbb-7ca5a1c0b1d4", "length": 120},
+    {"id": "16c29342-6486-5396-a9e5-5a6b04225f5c", "name": "B3", "a": "6318c128-57d4-5795-9bbb-7ca5a1c0b1d4", "b": "74288705-dd4c-510c-a392-a8f12db8b928", "length": 386},
+    {"id": "86538a9e-be87-5f59-a751-a7c9d8480669", "name": "B4", "a": "6318c128-57d4-5795-9bbb-7ca5a1c0b1d4", "b": "6cd96676-eb3e-54d8-b8e0-778e1eb08e36", "length": 192},
+    {"id": "033b7662-8fea-50b3-bcd0-437e42e5e3a2", "name": "B5", "a": "6cd96676-eb3e-54d8-b8e0-778e1eb08e36", "b": "70316fde-568d-58ab-bd0f-a53817cc5145", "length": 244}
+  ],
+  "coverings": [
+    {"id": "9dd3ed23-c4d3-556c-a24a-c1cdad6a1e96", "segment": "8379d79b-60be-5bb1-936c-cf2bc061bf39", "part": {"mpn": "GEN-PET-EXP-10"}, "start": 30, "end": 330, "notes": "braided sleeve"},
+    {"id": "73fdb8b7-b3b8-5665-bada-cb856b590c04", "segment": "16c29342-6486-5396-a9e5-5a6b04225f5c", "part": {"mpn": "M23053/5-106-0"}, "start": 300, "end": 376, "notes": "heat-shrink sleeve"},
+    {"id": "2775f39a-684d-5012-9fc4-ae6eea49de54", "segment": "033b7662-8fea-50b3-bcd0-437e42e5e3a2", "part": {"mpn": "M23053/5-106-0"}, "start": 180, "end": 234, "notes": "heat-shrink sleeve"}
+  ],
+  "ties": [
+    {"id": "25cf424c-ef8a-5375-9238-197a29bf936f", "segment": "09d2b265-ea71-5864-a3a2-aae1b06854fd", "position": 60, "part": {"mpn": "MS3367-4-9"}},
+    {"id": "ffe0e8a2-3daf-59fa-abff-3ab2f0ccd06d", "segment": "86538a9e-be87-5f59-a751-a7c9d8480669", "position": 40, "part": {"mpn": "MS3367-4-9"}}
+  ],
+  "items": []
+}

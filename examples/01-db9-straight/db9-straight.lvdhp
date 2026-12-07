@@ -1,0 +1,14 @@
+{
+  "format": "lvdharness.project",
+  "version": 1,
+  "id": "0cc991ae-574d-5606-915f-1895cc095299",
+  "name": "DB9 straight cable",
+  "description": "Simplest example: DE-9 to DE-9, pin to pin",
+  "settings": {"length_unit": "mm", "gauge_display": "awg"},
+  "libraries": [],
+  "units": [
+    {"id": "42f99ee4-16ec-5bb3-9f14-a85a1622f5f7", "refdes": "A1", "name": "Terminal", "connectors": [{"id": "4b8ccc99-25b7-5c29-a7d2-a28d805a34ad", "refdes": "J1", "part": {"library": "dsub", "mpn": "DE-9P"}}]},
+    {"id": "026b51e6-893e-5bc6-9d37-2883bac21881", "refdes": "A2", "name": "Modem", "connectors": [{"id": "80929417-df7a-56f4-b545-aec96aff9b1c", "refdes": "J1", "part": {"library": "dsub", "mpn": "DE-9S"}}]}
+  ],
+  "harnesses": ["harnesses/W1.lvdhw"]
+}

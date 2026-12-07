@@ -1,0 +1,39 @@
+# Build output
+/build/
+/out/
+/install/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+/vcpkg_installed/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Reference documents (standards, catalogs): kept locally, not redistributed under the project licence
+/docs/mil-d38999/
+/docs/dsub/
+
+# Internal design documents: kept locally, not published
+/docs/SPEC.md
+/docs/PLAN.md
+/docs/PROVENANCE.md
+/CLAUDE.md
+/.claude/
+
+# Installer output
+/installer/out/
+
+# Generated / local
+*.log
+*.dmp
+*.tmp
+*.saving
+*.autosave
+/scratch/
+
+# Python
+__pycache__/

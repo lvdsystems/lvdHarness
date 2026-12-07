@@ -1,0 +1,17 @@
+{
+  "format": "lvdharness.project",
+  "version": 1,
+  "id": "ff89abb0-f86a-50ec-9b0e-282594983c38",
+  "name": "D38999 multi-head",
+  "description": "Curved trunk from a D38999 main connector to four heads, with shielded cables",
+  "settings": {"length_unit": "mm", "gauge_display": "awg"},
+  "libraries": [],
+  "units": [
+    {"id": "a32f81d3-7e65-5fff-9a22-bcf79aead2e7", "refdes": "A1", "name": "Main computer", "connectors": [{"id": "3ceefce3-e37a-5b3f-8199-228c0f50b44b", "refdes": "J1", "part": {"library": "d38999", "mpn": "D38999/20WD35PN"}}]},
+    {"id": "02a3029f-5d49-5623-a480-2e774e4d53ba", "refdes": "A2", "name": "Head A", "connectors": [{"id": "14fb7dc4-e6fd-54c2-a8da-42aa69798062", "refdes": "J1", "part": {"library": "d38999", "mpn": "D38999/20WB35PN"}}]},
+    {"id": "4c1ef892-9f23-5f31-9ee4-9668ed681a04", "refdes": "A3", "name": "Head B", "connectors": [{"id": "960a4f20-e24e-5328-abd6-f99d6648e512", "refdes": "J1", "part": {"library": "d38999", "mpn": "D38999/20WB35PN"}}]},
+    {"id": "1dee6c82-5e59-5538-ad00-bd889edf351a", "refdes": "A4", "name": "Debug port", "connectors": [{"id": "a178b977-7cec-597b-a920-bcef60ba1b47", "refdes": "J1", "part": {"library": "dsub", "mpn": "DE-9P"}}]},
+    {"id": "a20c60ba-9076-58fd-be5f-7f811bbddb32", "refdes": "A5", "name": "Camera", "connectors": [{"id": "3027a9dc-6df2-5afc-986d-a27dd16f748f", "refdes": "J1", "part": {"library": "d38999", "mpn": "D38999/20WC35PN"}}]}
+  ],
+  "harnesses": ["harnesses/W3.lvdhw"]
+}
