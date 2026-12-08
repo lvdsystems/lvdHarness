@@ -31,6 +31,9 @@
 #include "mcp/pipe_relay.h"
 #include "mcp/server.h"
 #include "core/document.h"
+#ifdef LVD_CLI_DRAWING
+#include "drawing_cmd.h"
+#endif
 #include "route3d/harness3d.h"
 #include "route3d/step_export.h"
 #include "script/api_docs.h"
@@ -42,6 +45,8 @@ using namespace lvd;
 
 namespace {
 
+int g_argc = 0;         // for Qt, started by the drawing commands only
+char** g_argv = nullptr;
 constexpr int kOk = 0;
 constexpr int kFailed = 1;  // the command ran and found problems
 constexpr int kUsage = 2;   // bad command line or unreadable input
@@ -68,6 +73,10 @@ void usage() {
                  "                                                 connection list workbook, free pins as N.C. rows unless --no-unused (IO-08)\n"
                  "  lvdharness-cli step <file.lvdhw> <out.step> [--with-context] [--wires]\n"
                  "                                                 STEP AP242 of the harness in 3D, optionally with its context (STP-01..04)\n"
+                 "  lvdharness-cli drawing <file.lvdhw|file.lvdhp> --out <f.pdf|f.svg|f.dxf|f.png|folder> [--format pdf|svg|dxf|png]\n"
+                 "                 [--sheet 1,3-4] [--size A3] [--dpi 150] [--harness <name|pn>]\n"
+                 "                                                 drawing sheets as in the Drawings stage; svg, dxf, png: one file\n"
+                 "                                                 per sheet; a project gives one set per harness in a folder (DRW-11)\n"
                  "  lvdharness-cli import-wirelist <file.lvdhw> <list.csv> [--apply]\n"
                  "                                                 preview, or apply and save, a wire list import (IO-01)\n"
                  "  lvdharness-cli script <file.lua> [args...]     run a Lua script\n"
@@ -98,6 +107,11 @@ struct Args {
     std::string connect;       // mcp: the running application's local socket (AI-06)
     std::string token;         // mcp: its session token
     bool lengthsFrom3d = false;  // resave: free segment lengths from the 3D paths (R3D-08)
+    std::string format;          // drawing: pdf, svg, dxf, png (DRW-11)
+    std::string sheets;          // drawing: "1,3-4"
+    std::string size;            // drawing: sheet size
+    std::string dpi;             // drawing: png resolution
+    std::string harness;         // drawing: one harness of a project
 };
 
 std::optional<Args> parseArgs(int argc, char** argv, int first) {
@@ -123,6 +137,16 @@ std::optional<Args> parseArgs(int argc, char** argv, int first) {
             if (!value(a.connect)) return std::nullopt;
         } else if (s == "--token") {
             if (!value(a.token)) return std::nullopt;
+        } else if (s == "--format") {
+            if (!value(a.format)) return std::nullopt;
+        } else if (s == "--sheet") {
+            if (!value(a.sheets)) return std::nullopt;
+        } else if (s == "--size") {
+            if (!value(a.size)) return std::nullopt;
+        } else if (s == "--dpi") {
+            if (!value(a.dpi)) return std::nullopt;
+        } else if (s == "--harness") {
+            if (!value(a.harness)) return std::nullopt;
         } else if (s == "--apply") {
             a.apply = true;
         } else if (s == "--with-context") {
@@ -704,6 +728,9 @@ int cmdMcp(const Args& a) {
     for (const lib::LoadIssue& i : (*ws)->libraryIssues()) std::cerr << i.file << ": library: " << i.message << "\n";
     mcp::Server server("lvdharness", LVD_VERSION_FULL, mcp::harnessInstructions());
     mcp::addHarnessTools(server, **ws);
+#ifdef LVD_CLI_DRAWING
+    addCliDrawingTools(server, **ws, a.company, g_argc, g_argv);  // AI-07
+#endif
     std::string line;
     while (std::getline(std::cin, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -719,6 +746,8 @@ int cmdMcp(const Args& a) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    g_argc = argc;
+    g_argv = argv;
     infra::LogConfig log;
     log.toStdout = false;  // command output only; LVDHARNESS_LOG is not implemented yet
     infra::initLogging(log);
@@ -756,6 +785,15 @@ int main(int argc, char** argv) {
         rc = cmdConnlist(*args);
     } else if (cmd == "step") {
         rc = cmdStep(*args);
+#ifdef LVD_CLI_DRAWING
+    } else if (cmd == "drawing") {
+        if (args->positional.size() != 1) {
+            usage();
+        } else {
+            const DrawingArgs d{args->positional[0], args->out, args->format, args->sheets, args->size, args->dpi, args->harness, args->company};
+            rc = runDrawing(d, argc, argv);
+        }
+#endif
     } else if (cmd == "import-wirelist") {
         rc = cmdImportWirelist(*args);
     } else if (cmd == "lib") {

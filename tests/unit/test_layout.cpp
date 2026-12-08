@@ -2,6 +2,7 @@
 // Topology, routing, lengths and bundle diameters (NET-17, NET-18, NET-19).
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -145,6 +146,80 @@ TEST(NET_06, NestedCableCountsOnceInTheBundle) {
     EXPECT_GT(seg.diameter, alone);
     // Outer cable and W1 only: the pair is inside the outer cable.
     EXPECT_NEAR(seg.diameter, std::sqrt(od * od + w1 * w1) * 1.2, 1e-6);
+}
+
+// NET-17 (report from real use, 2026-12-08): a wire with one open end that runs along a branch is in the bundle of
+// every segment of its path, and only those; its path may be listed from either end. Without a path it is in no
+// segment, and that is reported instead of being silent.
+TEST(NET_17, OpenEndedWireWithPathLoadsItsSegments) {
+    core::Harness h = demo();
+    const core::Id b1 = h.segments[0].id, b2 = h.segments[1].id, mid = h.segments[0].b;
+    core::Node n4;
+    n4.id = "n4";
+    n4.name = "N4";
+    h.nodes.push_back(n4);
+    h.segments.push_back({"b3", "B3", mid, n4.id, 100.0});
+    const double before = layout::analyze(h, &library()).segments.at(b1).diameter;
+    core::Wire loose = h.wires[0];  // W1 starts at P1.1
+    loose.id = "loose";
+    loose.name = "W9";
+    loose.from = core::Endpoint::atCavity(h.wires[0].from.target, "4");
+    loose.to = core::Endpoint::open();
+    loose.cable.clear();
+    loose.path = {b1, "b3"};
+    h.wires.push_back(loose);
+    auto a = layout::analyze(h, &library());
+    const auto& r = a.routes.at("loose");
+    ASSERT_TRUE(r.routed) << r.problem;
+    EXPECT_EQ(r.segments, (std::vector<core::Id>{b1, "b3"}));
+    EXPECT_DOUBLE_EQ(r.routeLength, 400.0);
+    auto has = [&](const core::Id& seg) {
+        const auto& w = a.segments.at(seg).wires;
+        return std::find(w.begin(), w.end(), core::Id("loose")) != w.end();
+    };
+    EXPECT_TRUE(has(b1));
+    EXPECT_TRUE(has("b3"));
+    EXPECT_FALSE(has(b2));
+    EXPECT_GT(a.segments.at(b1).diameter, before);
+    bool e = false;
+    EXPECT_NEAR(a.segments.at("b3").diameter, layout::wireOd(h, loose, &library(), e), 1e-9);  // alone: no bundle factor
+
+    // Listed from the open end, or with the open end first: the same route, kept from the "from" end.
+    h.wires.back().path = {"b3", b1};
+    a = layout::analyze(h, &library());
+    EXPECT_EQ(a.routes.at("loose").segments, (std::vector<core::Id>{b1, "b3"}));
+    std::swap(h.wires.back().from, h.wires.back().to);
+    a = layout::analyze(h, &library());
+    EXPECT_EQ(a.routes.at("loose").segments, (std::vector<core::Id>{"b3", b1}));
+    h.wires.back().path = {b1, "b3"};
+    a = layout::analyze(h, &library());
+    EXPECT_EQ(a.routes.at("loose").segments, (std::vector<core::Id>{"b3", b1}));
+    // A path that does not start at the connected end is refused.
+    h.wires.back().path = {"b3", b2};
+    a = layout::analyze(h, &library());
+    EXPECT_FALSE(a.routes.at("loose").routed);
+
+    // No path: in no segment, with a warning that says what to do.
+    h.wires.back().path.clear();
+    a = layout::analyze(h, &library());
+    EXPECT_FALSE(a.routes.at("loose").routed);
+    EXPECT_FALSE(has("b3"));
+    bool warned = false;
+    for (const core::Issue& i : a.issues)
+        warned = warned || (i.object == "loose" && i.message.find("give it the path") != std::string::npos);
+    EXPECT_TRUE(warned);
+}
+
+// NET-19: a cable alone on a segment is its own diameter; the bundle factor is for several elements, and the cable's
+// lay-up is already in its diameter (it was applied on top: +20%).
+TEST(NET_19, LoneCableHasNoBundleFactor) {
+    core::Harness h = demo();
+    h.wires.erase(h.wires.begin());  // W1: B1 now carries only C1
+    const auto a = layout::analyze(h, &library());
+    const auto& b1 = a.segments.at(h.segments[0].id);
+    EXPECT_EQ(b1.conductors, 2);
+    bool e = false;
+    EXPECT_NEAR(b1.diameter, layout::cableOd(h, h.cables[0], &library(), e), 1e-9);
 }
 
 TEST(NET_18, LargeGaugesFromThePartAreNotTakenFor22Awg) {

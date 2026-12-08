@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+# DRW-11: lvdharness-cli drawing writes the sheets without the application window.
+# Arguments: -DCLI=<lvdharness-cli> -DPROJECT=<file.lvdhp> -DHARNESS=<file.lvdhw> -DOUT=<scratch folder>
+file(REMOVE_RECURSE ${OUT})
+file(MAKE_DIRECTORY ${OUT})
+
+function(run expect_rc)
+  execute_process(COMMAND ${CLI} drawing ${ARGN} OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+  if(NOT rc EQUAL expect_rc)
+    message(FATAL_ERROR "lvdharness-cli drawing ${ARGN}: exit ${rc}, expected ${expect_rc}:\n${out}${err}")
+  endif()
+  set(last_out "${out}" PARENT_SCOPE)
+endfunction()
+
+function(expect_in text needle)
+  string(FIND "${text}" "${needle}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "missing \"${needle}\" in:\n${text}")
+  endif()
+endfunction()
+
+# A project into a folder: one PDF per harness.
+run(0 ${PROJECT} --out ${OUT}/project)
+file(GLOB pdfs ${OUT}/project/*.pdf)
+list(LENGTH pdfs n)
+if(n LESS 1)
+  message(FATAL_ERROR "no PDF written for the project:\n${last_out}")
+endif()
+foreach(pdf IN LISTS pdfs)
+  file(READ ${pdf} head LIMIT 5)
+  expect_in("${head}" "%PDF-")
+endforeach()
+
+# One harness, one sheet, each per-sheet format.
+run(0 ${HARNESS} --out ${OUT}/w1.dxf --sheet 1)
+file(READ ${OUT}/w1-1.dxf dxf)
+expect_in("${dxf}" "ENTITIES")
+run(0 ${HARNESS} --out ${OUT}/w1.svg --sheet 1 --size A4)
+file(READ ${OUT}/w1-1.svg svg)
+expect_in("${svg}" "<svg")
+run(0 ${HARNESS} --out ${OUT}/w1.png --sheet 1-2 --dpi 40)
+foreach(sheet 1 2)
+  file(READ ${OUT}/w1-${sheet}.png png LIMIT 4 HEX)
+  if(NOT png STREQUAL "89504e47")
+    message(FATAL_ERROR "w1-${sheet}.png is not a PNG file (${png})")
+  endif()
+endforeach()
+if(EXISTS ${OUT}/w1-3.png)
+  message(FATAL_ERROR "sheet 3 was not asked for")
+endif()
+
+# Bad arguments fail with a message that says what to do, never a crash (IO-07).
+run(1 ${HARNESS} --out ${OUT}/bad.pdf --sheet 99)
+expect_in("${last_out}" "does not exist: the set has sheets 1 to")
+run(2 ${HARNESS} --out ${OUT}/bad.pdf --size B7)
+expect_in("${last_out}" "unknown sheet size")
+run(2 ${HARNESS} --out ${OUT}/bad.pdf --sheet 2-1)
+run(1 ${HARNESS} --out ${OUT}/bad.pdf --format svg)
+expect_in("${last_out}" "does not match")
+run(1 ${PROJECT} --out ${OUT}/bad.pdf --harness NOPE)
+expect_in("${last_out}" "the harnesses are")

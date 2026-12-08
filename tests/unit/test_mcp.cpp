@@ -9,6 +9,7 @@
 #include "core/json.h"
 #include "core/ops.h"
 #include "core/uuid.h"
+#include "mcp/drawing_tools.h"
 #include "mcp/harness_tools.h"
 #include "mcp/server.h"
 
@@ -246,4 +247,62 @@ TEST(AI_02, AFileChangedOnDiskIsReadAgain) {
     auto [h, failed] = d.call("get_harness");
     EXPECT_FALSE(failed);
     EXPECT_NE(h.find("W77"), std::string::npos);
+}
+
+// AI-07: the drawing tools, with a renderer that records the requests (painting needs Qt: the real renderers are
+// tested by the GUI tests and the CLI). Files go only into the project folder; the preview is an MCP image.
+TEST(AI_07, DrawingToolsWriteIntoTheProjectAndReturnAnImage) {
+    struct Fake final : mcp::DrawingRenderer {
+        std::vector<Export> exports;
+        core::Result<std::vector<std::string>> exportSheets(core::HarnessDocument&, const Export& e) override {
+            exports.push_back(e);
+            return std::vector<std::string>{e.out.generic_string()};
+        }
+        core::Result<Sheet> renderSheet(core::HarnessDocument&, int sheet, const std::string&, int) override {
+            if (sheet > 2) return core::fail(core::ErrorCode::NotFound, "sheet 3 does not exist: the set has sheets 1 to 2");
+            return Sheet{std::string("\x89PNG\r\n\x1a\n", 8), {"wiring diagram", "assembly drawing"}, {}};
+        }
+    } fake;
+    DemoServer d;
+    ASSERT_TRUE(d.ws);
+    mcp::addDrawingTools(d.server, *d.ws, fake, [&] { return d.dir; });
+
+    auto [ok, failed] = d.call("export_drawing", R"({"out":"output/W1.dxf","sheets":[1,3],"size":"A2"})");
+    EXPECT_FALSE(failed) << ok;
+    ASSERT_EQ(fake.exports.size(), 1u);
+    EXPECT_EQ(fake.exports[0].format, "dxf");
+    EXPECT_EQ(fake.exports[0].out, d.dir / "output" / "W1.dxf");
+    EXPECT_EQ(fake.exports[0].sheets, (std::vector<int>{1, 3}));
+    EXPECT_EQ(fake.exports[0].size, "A2");
+    // AI-05, AI-10: outside the project, unknown formats and bad numbers fail with what to do, and write nothing.
+    for (const char* bad : {R"({"out":"../W1.pdf"})", R"({"out":"C:/temp/W1.pdf"})", R"({"out":"/tmp/W1.pdf"})", R"({"out":"out/W1.docx"})",
+                            R"({"out":"W1.pdf","sheets":[0]})", R"({"out":"W1.pdf","dpi":5000})", R"({"out":"W1.pdf","sheets":"1"})"}) {
+        auto [text, f] = d.call("export_drawing", bad);
+        EXPECT_TRUE(f) << bad << " -> " << text;
+    }
+    EXPECT_EQ(fake.exports.size(), 1u);
+    EXPECT_NE(d.call("export_drawing", R"({"out":"../W1.pdf"})").first.find("inside the project folder"), std::string::npos);
+
+    Json p = Json::object();
+    p.set("name", "render_preview");
+    p.set("arguments", parse(R"({"sheet":2})"));
+    const Json r = request(d.server, 99, "tools/call", std::move(p));
+    const Json* content = r.find("result") ? r.find("result")->find("content") : nullptr;
+    ASSERT_TRUE(content);
+    ASSERT_EQ(content->items().size(), 2u);
+    EXPECT_NE(content->items()[0].str("text").find("Sheet 2 of 2"), std::string::npos) << content->items()[0].str("text");
+    EXPECT_EQ(content->items()[1].str("type"), "image");
+    EXPECT_EQ(content->items()[1].str("mimeType"), "image/png");
+    EXPECT_EQ(content->items()[1].str("data"), "iVBORw0KGgo=");
+    EXPECT_TRUE(d.call("render_preview", R"({"sheet":3})").second);
+    EXPECT_TRUE(d.call("render_preview", R"({"dpi":1000})").second);
+}
+
+TEST(AI_07, Base64) {
+    EXPECT_EQ(mcp::base64(""), "");
+    EXPECT_EQ(mcp::base64("f"), "Zg==");
+    EXPECT_EQ(mcp::base64("fo"), "Zm8=");
+    EXPECT_EQ(mcp::base64("foo"), "Zm9v");
+    EXPECT_EQ(mcp::base64("foobar"), "Zm9vYmFy");
+    EXPECT_EQ(mcp::base64(std::string("\xff\xfe", 2)), "//4=");
 }

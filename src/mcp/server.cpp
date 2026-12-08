@@ -145,12 +145,57 @@ Json Server::callTool(const Json& params, const Json& id) {
     const Json* args = params.find("arguments");
     if (args && !args->isObject() && !args->isNull()) return reply(id, textContent("the arguments must be an object", true));
     try {
-        auto r = it->run(args && args->isObject() ? *args : kNoArgs);
+        const Json& a = args && args->isObject() ? *args : kNoArgs;
+        if (it->runReply) {
+            auto r = it->runReply(a);
+            if (!r) return reply(id, textContent(r.error().message, true));
+            Json content = Json::array();
+            Json text = Json::object();
+            text.set("type", "text");
+            text.set("text", std::move(r->text));
+            content.push(std::move(text));
+            for (const ToolImage& img : r->images) {
+                Json item = Json::object();
+                item.set("type", "image");
+                item.set("data", base64(img.bytes));
+                item.set("mimeType", img.mimeType);
+                content.push(std::move(item));
+            }
+            Json result = Json::object();
+            result.set("content", std::move(content));
+            return reply(id, std::move(result));
+        }
+        if (!it->run) return reply(id, textContent("the tool has no implementation", true));
+        auto r = it->run(a);
         if (!r) return reply(id, textContent(r.error().message, true));
         return reply(id, textContent(std::move(*r), false));
     } catch (const std::exception& e) {  // a tool must not take the server down (AI-05)
         return reply(id, textContent(std::string("internal error: ") + e.what(), true));
     }
+}
+
+std::string base64(std::string_view bytes) {
+    static constexpr char kAlphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve((bytes.size() + 2) / 3 * 4);
+    std::size_t i = 0;
+    for (; i + 2 < bytes.size(); i += 3) {
+        const unsigned v = (static_cast<unsigned char>(bytes[i]) << 16) | (static_cast<unsigned char>(bytes[i + 1]) << 8) |
+                           static_cast<unsigned char>(bytes[i + 2]);
+        out += kAlphabet[(v >> 18) & 63];
+        out += kAlphabet[(v >> 12) & 63];
+        out += kAlphabet[(v >> 6) & 63];
+        out += kAlphabet[v & 63];
+    }
+    if (i < bytes.size()) {
+        unsigned v = static_cast<unsigned char>(bytes[i]) << 16;
+        if (i + 1 < bytes.size()) v |= static_cast<unsigned char>(bytes[i + 1]) << 8;
+        out += kAlphabet[(v >> 18) & 63];
+        out += kAlphabet[(v >> 12) & 63];
+        out += i + 1 < bytes.size() ? kAlphabet[(v >> 6) & 63] : '=';
+        out += '=';
+    }
+    return out;
 }
 
 // ---- argument helpers ---------------------------------------------------------------------------------------------

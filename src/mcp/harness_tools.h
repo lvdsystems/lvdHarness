@@ -49,6 +49,9 @@ public:
     std::vector<std::string> harnessNames() const override;
     core::Result<core::HarnessDocument*> document(const std::string& name) override;
     core::Result<std::string> changed(core::HarnessDocument& doc) override;
+    // The file given to open() and the harness file of `doc` (empty if not one of ours), for the drawing tools (AI-07).
+    const std::filesystem::path& inputFile() const { return m_input; }
+    std::filesystem::path fileOf(const core::HarnessDocument& doc) const;
     // Problems found when loading the library (shown on standard error by the CLI).
     const std::vector<lib::LoadIssue>& libraryIssues() const { return m_library.issues(); }
 
@@ -63,6 +66,7 @@ private:
     core::Result<void> load(Entry& e);
 
     lib::Library m_library;
+    std::filesystem::path m_input;
     std::optional<core::Project> m_project;
     std::vector<Entry> m_entries;
 };

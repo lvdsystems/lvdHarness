@@ -26,6 +26,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
+#include <QSvgGenerator>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -874,10 +875,28 @@ void DrawingSet::paintAssembly(QPainter& p, double k, const Plan& plan, const QP
 }
 // ---- export --------------------------------------------------------------------------------------------------
 
-core::Result<int> DrawingSet::exportPdf(const QString& file, const QPageSize& size) {
-    const Plan pl = plan(size);
-    const int pages = static_cast<int>(pl.pages.size());
+// DRW-11: the sheet indexes (from 0) to write; `sheets` counts from 1, empty for all.
+core::Result<std::vector<int>> DrawingSet::sheetIndexes(const Plan& plan, const std::vector<int>& sheets) {
+    const int pages = static_cast<int>(plan.pages.size());
     if (pages == 0) return core::fail(core::ErrorCode::NotFound, "no harness open");
+    std::vector<int> out;
+    if (sheets.empty()) {
+        for (int i = 0; i < pages; ++i) out.push_back(i);
+        return out;
+    }
+    for (const int s : sheets) {
+        if (s < 1 || s > pages)
+            return core::fail(core::ErrorCode::NotFound,
+                              "sheet " + std::to_string(s) + " does not exist: the set has sheets 1 to " + std::to_string(pages));
+        if (std::find(out.begin(), out.end(), s - 1) == out.end()) out.push_back(s - 1);
+    }
+    return out;
+}
+
+core::Result<int> DrawingSet::exportPdf(const QString& file, const QPageSize& size, const std::vector<int>& sheets) {
+    const Plan pl = plan(size);
+    auto which = sheetIndexes(pl, sheets);
+    if (!which) return std::unexpected(which.error());
     QPdfWriter pdf(file);
     pdf.setResolution(static_cast<int>(std::lround(kPdfPxPerMm * 25.4)));
     pdf.setPageSize(size);
@@ -887,12 +906,14 @@ core::Result<int> DrawingSet::exportPdf(const QString& file, const QPageSize& si
     if (core::HarnessDocument* d = m_session.current()) pdf.setTitle(qs(d->harness().info.title));
     QPainter p;
     if (!p.begin(&pdf)) return core::fail(core::ErrorCode::Io, "cannot write the PDF file");
-    for (int i = 0; i < pages; ++i) {
-        if (i > 0) pdf.newPage();
+    bool first = true;
+    for (const int i : *which) {
+        if (!first) pdf.newPage();
+        first = false;
         paintPage(p, kPdfPxPerMm, pl, i, size);
     }
     p.end();
-    return pages;
+    return static_cast<int>(which->size());
 }
 
 core::Result<int> DrawingSet::print(QPrinter& printer, const QPageSize& size) {
@@ -920,14 +941,23 @@ core::Result<int> DrawingSet::print(QPrinter& printer, const QPageSize& size) {
     return pages;
 }
 
-core::Result<QStringList> DrawingSet::exportDxf(const QString& baseFile, const QPageSize& size) {
+namespace {
+
+QString sheetBase(QString base, const QString& ext) {
+    if (base.endsWith(ext, Qt::CaseInsensitive)) base.chop(ext.size());
+    return base;
+}
+
+}  // namespace
+
+core::Result<QStringList> DrawingSet::exportDxf(const QString& baseFile, const QPageSize& size, const std::vector<int>& sheets) {
     const Plan pl = plan(size);
-    if (pl.pages.empty()) return core::fail(core::ErrorCode::NotFound, "no harness open");
-    QString base = baseFile;
-    if (base.endsWith(".dxf", Qt::CaseInsensitive)) base.chop(4);
+    auto which = sheetIndexes(pl, sheets);
+    if (!which) return std::unexpected(which.error());
+    const QString base = sheetBase(baseFile, ".dxf");
     const QSizeF mm = landscapeMm(size);
     QStringList files;
-    for (int i = 0; i < static_cast<int>(pl.pages.size()); ++i) {
+    for (const int i : *which) {
         DxfPaintDevice dev(mm.width(), mm.height(), kDxfUnitsPerMm);
         QPainter p;
         if (!p.begin(&dev)) return core::fail(core::ErrorCode::Io, "cannot start the DXF painter");
@@ -939,6 +969,80 @@ core::Result<QStringList> DrawingSet::exportDxf(const QString& baseFile, const Q
         files << file;
     }
     return files;
+}
+
+core::Result<QStringList> DrawingSet::exportSvg(const QString& baseFile, const QPageSize& size, const std::vector<int>& sheets) {
+    const Plan pl = plan(size);
+    auto which = sheetIndexes(pl, sheets);
+    if (!which) return std::unexpected(which.error());
+    const QString base = sheetBase(baseFile, ".svg");
+    const QSizeF mm = landscapeMm(size);
+    constexpr double kSvgPxPerMm = 96.0 / 25.4;  // SVG user units are CSS pixels
+    QStringList files;
+    for (const int i : *which) {
+        const QString file = QStringLiteral("%1-%2.svg").arg(base).arg(i + 1);
+        QSvgGenerator svg;
+        svg.setFileName(file);
+        svg.setResolution(96);
+        svg.setSize(QSize(static_cast<int>(std::ceil(mm.width() * kSvgPxPerMm)), static_cast<int>(std::ceil(mm.height() * kSvgPxPerMm))));
+        svg.setViewBox(QRectF(0, 0, mm.width() * kSvgPxPerMm, mm.height() * kSvgPxPerMm));
+        svg.setTitle(QStringLiteral("Sheet %1").arg(i + 1));
+        svg.setDescription(QStringLiteral("lvdHarness %1").arg(LVD_VERSION_FULL));
+        QPainter p;
+        if (!p.begin(&svg)) return core::fail(core::ErrorCode::Io, "cannot write the SVG file " + file.toStdString());
+        p.fillRect(QRectF(0, 0, mm.width() * kSvgPxPerMm, mm.height() * kSvgPxPerMm), Qt::white);
+        paintPage(p, kSvgPxPerMm, pl, i, size);
+        p.end();
+        files << file;
+    }
+    return files;
+}
+
+namespace {
+
+QImage renderPlanPage(DrawingSet& set, const DrawingSet::Plan& pl, int index, const QPageSize& size, int dpi) {
+    const QSizeF mm = landscapeMm(size);
+    const double k = dpi / 25.4;
+    QImage img(static_cast<int>(std::ceil(mm.width() * k)), static_cast<int>(std::ceil(mm.height() * k)), QImage::Format_RGB32);
+    img.setDotsPerMeterX(static_cast<int>(std::lround(k * 1000)));
+    img.setDotsPerMeterY(static_cast<int>(std::lround(k * 1000)));
+    img.fill(Qt::white);
+    QPainter p(&img);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::TextAntialiasing);
+    set.paintPage(p, k, pl, index, size);
+    p.end();
+    return img;
+}
+
+constexpr int kMinDpi = 20, kMaxDpi = 600;
+
+}  // namespace
+
+core::Result<QStringList> DrawingSet::exportPng(const QString& baseFile, const QPageSize& size, int dpi, const std::vector<int>& sheets) {
+    if (dpi < kMinDpi || dpi > kMaxDpi)
+        return core::fail(core::ErrorCode::InvalidFormat, "dpi " + std::to_string(dpi) + " is out of range: use 20 to 600");
+    const Plan pl = plan(size);
+    auto which = sheetIndexes(pl, sheets);
+    if (!which) return std::unexpected(which.error());
+    const QString base = sheetBase(baseFile, ".png");
+    QStringList files;
+    for (const int i : *which) {
+        const QString file = QStringLiteral("%1-%2.png").arg(base).arg(i + 1);
+        if (!renderPlanPage(*this, pl, i, size, dpi).save(file, "PNG"))
+            return core::fail(core::ErrorCode::Io, "cannot write the PNG file " + file.toStdString());
+        files << file;
+    }
+    return files;
+}
+
+core::Result<QImage> DrawingSet::renderSheet(int sheet, const QPageSize& size, int dpi) {
+    if (dpi < kMinDpi || dpi > kMaxDpi)
+        return core::fail(core::ErrorCode::InvalidFormat, "dpi " + std::to_string(dpi) + " is out of range: use 20 to 600");
+    const Plan pl = plan(size);
+    auto which = sheetIndexes(pl, {sheet});
+    if (!which) return std::unexpected(which.error());
+    return renderPlanPage(*this, pl, which->front(), size, dpi);
 }
 
 // ---- arranging the assembly sheet ------------------------------------------------------------------------------

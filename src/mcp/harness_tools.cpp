@@ -818,6 +818,7 @@ Result<std::string> undo(Workspace& ws, const Json& args) {
 
 Result<std::unique_ptr<FileWorkspace>> FileWorkspace::open(const fs::path& file, const Options& options) {
     std::unique_ptr<FileWorkspace> ws(new FileWorkspace);
+    ws->m_input = file;
     std::vector<fs::path> files;
     fs::path projectFile;
     if (core::hasExtension(file, core::kProjectExtension)) {
@@ -856,6 +857,12 @@ Result<void> FileWorkspace::load(Entry& e) {
     e.doc = std::make_unique<core::HarnessDocument>(std::move(*h));
     std::error_code ec;
     e.stamp = fs::last_write_time(e.file, ec);
+    return {};
+}
+
+fs::path FileWorkspace::fileOf(const core::HarnessDocument& doc) const {
+    for (const Entry& e : m_entries)
+        if (e.doc.get() == &doc) return e.file;
     return {};
 }
 
@@ -909,7 +916,8 @@ std::string harnessInstructions() {
            "search_library and get_part (a generator decodes full part numbers such as D38999/26WB35SN or DE-9S). Every "
            "editing tool is one undo step and is saved at once; undo takes the last step back. Gauges are AWG numbers "
            "(1/0 = 0, 2/0 = -1), lengths millimetres, colours codes such as RD, BK, WH/BU. Run run_checks after a set of "
-           "changes and fix what it reports.";
+           "changes and fix what it reports. render_preview shows a drawing sheet as an image (sheet 1 is the wiring "
+           "diagram), to check the result; export_drawing writes the sheets into the project folder.";
 }
 
 void addHarnessTools(Server& server, Workspace& ws) {

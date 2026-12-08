@@ -8,6 +8,7 @@
 // change (DRW-07; manual placement of views is not kept yet).
 
 #include <QDialog>
+#include <QImage>
 #include <QPageSize>
 #include <QRectF>
 #include <QWidget>
@@ -79,11 +80,17 @@ public:
     // Paints one sheet with `pxPerMm` device pixels per millimetre (no world transform needed).
     void paintPage(QPainter& p, double pxPerMm, const Plan& plan, int page, const QPageSize& size);
     void paintPage(QPainter& p, double pxPerMm, int page, const QPageSize& size) { paintPage(p, pxPerMm, plan(size), page, size); }
-    core::Result<int> exportPdf(const QString& file, const QPageSize& size);
+    // `sheets`: the sheets to write, numbered from 1 (DRW-11); empty for all. A number outside the set fails.
+    core::Result<int> exportPdf(const QString& file, const QPageSize& size, const std::vector<int>& sheets = {});
     // DRW-08: every sheet on `printer` (set up by the system print dialog), scaled into its printable area.
     core::Result<int> print(QPrinter& printer, const QPageSize& size);
-    // One DXF file per sheet: "<base>-1.dxf", "<base>-2.dxf"... (DRW-08). Returns the files written.
-    core::Result<QStringList> exportDxf(const QString& baseFile, const QPageSize& size);
+    // One DXF file per sheet: "<base>-1.dxf", "<base>-2.dxf"... numbered by sheet (DRW-08). Returns the files written.
+    core::Result<QStringList> exportDxf(const QString& baseFile, const QPageSize& size, const std::vector<int>& sheets = {});
+    // DRW-11: one SVG or PNG file per sheet, named as the DXF files; PNG at `dpi` on a white background.
+    core::Result<QStringList> exportSvg(const QString& baseFile, const QPageSize& size, const std::vector<int>& sheets = {});
+    core::Result<QStringList> exportPng(const QString& baseFile, const QPageSize& size, int dpi, const std::vector<int>& sheets = {});
+    // One sheet (from 1) as an image at `dpi`, white background (AI-07 preview).
+    core::Result<QImage> renderSheet(int sheet, const QPageSize& size, int dpi);
 
     // DRW-01: the title block. An imported DXF, "sheet_templates/title_block.dxf" in the project's library folder,
     // else in the company library; else the built-in one (nullptr). Read again when the file changes; a file that
@@ -100,6 +107,7 @@ public:
     double titleHeight() const;
 
 private:
+    static core::Result<std::vector<int>> sheetIndexes(const Plan& plan, const std::vector<int>& sheets);
     mutable std::optional<draw::DxfDrawing> m_title;
     mutable std::filesystem::path m_titleFile;
     mutable std::filesystem::file_time_type m_titleTime{};

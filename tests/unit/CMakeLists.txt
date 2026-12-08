@@ -60,3 +60,24 @@ endforeach()
 set(ex04 ${CMAKE_SOURCE_DIR}/examples/04-flat-cable-and-sensors)
 add_test(NAME R3D_08.ExampleLengthsFrom3d COMMAND lvdharness-cli resave ${ex04}/harnesses/W4.lvdhw --lengths-from-3d --project ${ex04}/flat-cable-and-sensors.lvdhp --check)
 set_tests_properties(R3D_08.ExampleLengthsFrom3d PROPERTIES ENVIRONMENT "LVDHARNESS_DATA=${CMAKE_SOURCE_DIR}/data")
+
+if(LVD_BUILD_APP)
+  # DRW-11: the drawing sheets of the demo project without the application window, every format.
+  add_test(NAME DRW_11.CliDrawingsOfTheDemoProject
+           COMMAND ${CMAKE_COMMAND} -DCLI=$<TARGET_FILE:lvdharness-cli> -DPROJECT=${CMAKE_SOURCE_DIR}/tests/data/demo/demo.lvdhp
+                   -DHARNESS=${CMAKE_SOURCE_DIR}/tests/data/demo/harnesses/W1.lvdhw -DOUT=${CMAKE_BINARY_DIR}/drw11
+                   -P ${CMAKE_CURRENT_SOURCE_DIR}/cli_drawing.cmake)
+  set_tests_properties(DRW_11.CliDrawingsOfTheDemoProject PROPERTIES ENVIRONMENT "LVDHARNESS_DATA=${CMAKE_SOURCE_DIR}/data" TIMEOUT 300)
+  # AI-07: the drawing tools of the MCP server on the files.
+  add_test(NAME AI_07.CliMcpRendersASheet
+           COMMAND ${CMAKE_COMMAND} -DCLI=$<TARGET_FILE:lvdharness-cli> -DPROJECT=${CMAKE_SOURCE_DIR}/tests/data/demo/demo.lvdhp
+                   -DSESSION=${CMAKE_SOURCE_DIR}/tests/data/mcp/drawing_session.jsonl -P ${CMAKE_CURRENT_SOURCE_DIR}/mcp_drawing.cmake)
+  set_tests_properties(AI_07.CliMcpRendersASheet PROPERTIES ENVIRONMENT "LVDHARNESS_DATA=${CMAKE_SOURCE_DIR}/data" TIMEOUT 120)
+  if(WIN32)
+    # The command line links Qt for `drawing` (DRW-11): Qt's bin folder on PATH for every test that runs it.
+    get_property(cli_tests DIRECTORY PROPERTY TESTS)
+    foreach(t IN LISTS cli_tests)
+      set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
+    endforeach()
+  endif()
+endif()

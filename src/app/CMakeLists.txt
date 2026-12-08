@@ -4,12 +4,12 @@
 add_library(lvd_app_ui STATIC
   session.h session.cpp selection.h wire_colors.h color_picker.h color_picker.cpp gauge_delegate.h gauge_delegate.cpp icons.h icons.cpp pin_dialog.h pin_dialog.cpp table_models.h table_models.cpp table_view.h table_view.cpp
   netlist_scene.h netlist_scene.cpp library_dock.h library_dock.cpp part_editor.h part_editor.cpp harness_dialog.h harness_dialog.cpp command_palette.h command_palette.cpp help.h help.cpp label_layout.h label_layout.cpp undo_texts.h undo_texts.cpp units.h units.cpp panels.h panels.cpp main_window.h main_window.cpp
-  output_pages.h output_pages.cpp drawing.h drawing.cpp layout_page.h layout_page.cpp formboard_page.h formboard_page.cpp
+  output_pages.h output_pages.cpp drawing.h drawing.cpp drawing_export.h drawing_export.cpp layout_page.h layout_page.cpp formboard_page.h formboard_page.cpp
   dxf_device.h dxf_device.cpp label_page.h label_page.cpp system_view.h system_view.cpp
   viewport3d.h viewport3d.cpp route3d_page.h route3d_page.cpp assistant.h assistant.cpp)
-# Qt Network only for QLocalServer: the local socket of the AI assistant (AI-06), never TCP (NFR-04).
+# Qt Svg for the SVG drawing export (DRW-11). Qt Network only for QLocalServer: the local socket of the AI assistant (AI-06), never TCP (NFR-04).
 target_link_libraries(lvd_app_ui PUBLIC lvd_core lvd_infra lvd_lib lvd_checks lvd_table lvd_bom lvd_exchange lvd_layout lvd_formboard lvd_draw lvd_label
-  lvd_route3d lvd_render lvd_mcp Qt6::Core Qt6::Gui Qt6::Widgets Qt6::PrintSupport Qt6::Network)
+  lvd_route3d lvd_render lvd_mcp Qt6::Core Qt6::Gui Qt6::Widgets Qt6::PrintSupport Qt6::Svg Qt6::Network)
 target_link_libraries(lvd_app_ui PRIVATE lvd_options)
 
 qt_add_executable(lvdharness main.cpp)

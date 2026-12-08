@@ -31,10 +31,12 @@
 #include <algorithm>
 #include <functional>
 
+#include "app/drawing_export.h"
 #include "app/selection.h"
 #include "app/session.h"
 #include "core/naming.h"
 #include "lvd/version.h"
+#include "mcp/drawing_tools.h"
 #include "mcp/harness_tools.h"
 #include "mcp/server.h"
 
@@ -103,6 +105,13 @@ AssistantBridge::AssistantBridge(Session& session, Selection& selection, QObject
     m_workspace = std::make_unique<AppWorkspace>(session);
     m_server = std::make_unique<mcp::Server>("lvdharness", LVD_VERSION_FULL, mcp::harnessInstructions());
     mcp::addHarnessTools(*m_server, *m_workspace);
+    // AI-07: the drawings of the open documents; files only into the project folder.
+    m_renderer = sessionDrawingRenderer(session);
+    mcp::addDrawingTools(*m_server, *m_workspace, *m_renderer, [this]() -> std::filesystem::path {
+        if (!m_session.projectFile().empty()) return m_session.projectFile().parent_path();
+        if (m_session.harnessCount() > 0) return m_session.harnessFile(0).parent_path();
+        return {};
+    });
     // The selection of the user, so "these wires" means something.
     m_server->addTool({"get_selection", "The objects the user has selected in lvdHarness, and the current harness.", mcp::schemaObject({}),
                        true, [this](const core::Json&) -> core::Result<std::string> {

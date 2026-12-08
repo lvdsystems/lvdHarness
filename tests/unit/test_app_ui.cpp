@@ -32,6 +32,8 @@
 #include "app/assistant.h"
 #include "app/color_picker.h"
 #include "app/drawing.h"
+#include "app/drawing_export.h"
+#include "mcp/server.h"
 #include "app/main_window.h"
 #include "app/wire_colors.h"
 #include "app/output_pages.h"
@@ -2128,6 +2130,49 @@ TEST(DRW_08, PrintingTheSetAndAnsiSheetSizes) {
     fs::remove(out);
 }
 
+// DRW-11: the sheets written without the window are those of the Drawings stage (DXF compared byte for byte; the
+// PDF carries a creation date), a sheet list picks sheets, and SVG and PNG give one file per sheet.
+TEST(DRW_11, ExportWithoutTheWindowMatchesTheDrawingsStage) {
+    DemoCopy demo;
+    MainWindow w;
+    ASSERT_TRUE(w.openFile(demo.project(), false));
+    settle();
+    const fs::path dir = fs::temp_directory_path() / ("lvdh_drw11_" + core::newUuid());
+    fs::create_directories(dir);
+    const QPageSize a3(QPageSize::A3);
+    app::DrawingSet drawing(w.session(), *w.netlistScene());
+    auto gui = drawing.exportDxf(QString::fromStdWString((dir / "gui.dxf").wstring()), a3);
+    ASSERT_TRUE(gui) << gui.error().message;
+
+    app::DrawingExportOptions o;
+    o.input = fs::path(demo.project().toStdWString());
+    o.out = dir / "cli.dxf";
+    o.harness = "W1";
+    auto cli = app::exportDrawings(o);
+    ASSERT_TRUE(cli) << cli.error().message;
+    ASSERT_EQ(cli->size(), gui->size());
+    auto read = [](const QString& f) {
+        std::ifstream in(fs::path(f.toStdWString()), std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(in), {});
+    };
+    for (qsizetype i = 0; i < cli->size(); ++i) EXPECT_EQ(read(cli->at(i)), read(gui->at(i))) << "sheet " << i + 1;
+
+    o.out = dir / "two.svg";
+    o.sheets = {2, 4};
+    auto svg = app::exportDrawings(o);
+    ASSERT_TRUE(svg) << svg.error().message;
+    ASSERT_EQ(svg->size(), 2);
+    EXPECT_TRUE(svg->at(1).endsWith("two-4.svg"));
+    EXPECT_NE(read(svg->at(0)).find("<svg"), std::string::npos);
+
+    auto img = drawing.renderSheet(1, QPageSize(QPageSize::A4), 50);
+    ASSERT_TRUE(img) << img.error().message;
+    EXPECT_NEAR(img->width(), 297 * 50 / 25.4, 1.0);
+    EXPECT_FALSE(drawing.renderSheet(99, a3, 50));
+    EXPECT_FALSE(drawing.renderSheet(1, a3, 5000));  // IO-07: bounded, no huge image
+    fs::remove_all(dir);
+}
+
 TEST(PRJ_09, AutosaveKeepsUnsavedWorkAndRecoversIt) {
     DemoCopy demo;
     const fs::path harnessFile = demo.harnessFile();
@@ -3534,6 +3579,32 @@ TEST(AI_06, TheCliRelaysToTheOpenDocument) {
     EXPECT_NE(rc2, 0);
     EXPECT_TRUE(err.contains("refused")) << err.toStdString();
     EXPECT_EQ(doc->harness().wires.size(), wires);
+}
+
+// AI-07: in the application the drawing tools work on the open document, unsaved changes included, and write only
+// into the project folder.
+TEST(AI_07, DrawingToolsOnTheOpenDocument) {
+    DemoCopy demo;
+    MainWindow w;
+    ASSERT_TRUE(w.openFile(demo.project(), false));
+    settle();
+    mcp::Server& server = w.assistant()->bridge().server();
+    auto call = [&](const std::string& tool, const std::string& args) {
+        const std::string msg = R"({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":")" + tool + R"(","arguments":)" + args + "}}";
+        return server.handle(msg).value_or("");
+    };
+    EXPECT_NE(call("add_wires", R"({"wires":[{"from":"P1.4","to":"P2.4","color":"GN"}]})").find("not saved yet"), std::string::npos);
+    const std::string out = call("export_drawing", R"({"out":"output/w1.dxf","sheets":[2]})");
+    EXPECT_EQ(out.find("isError"), std::string::npos) << out;
+    const fs::path dxf = fs::path(demo.project().toStdWString()).parent_path() / "output" / "w1-2.dxf";
+    ASSERT_TRUE(fs::exists(dxf)) << out;
+    std::ifstream in(dxf, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), {});
+    EXPECT_NE(text.find("GN"), std::string::npos);  // the unsaved wire is on the wire list sheet
+    const std::string img = call("render_preview", R"({"sheet":1,"dpi":30})");
+    EXPECT_NE(img.find("\"type\":\"image\""), std::string::npos) << img.substr(0, 300);
+    EXPECT_NE(img.find("wiring diagram"), std::string::npos);
+    EXPECT_NE(call("export_drawing", R"({"out":"../escape.pdf"})").find("inside the project folder"), std::string::npos);
 }
 
 TEST(AI_06, ParsesTheAgentsOutput) {

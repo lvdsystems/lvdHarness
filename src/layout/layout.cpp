@@ -261,11 +261,57 @@ Analysis analyze(const core::Harness& h, const lib::Library* library) {
     std::map<Id, double> allowance;
     for (const core::Connector& c : h.connectors) allowance[c.id] = c.allowance;
 
+    // Walks `seq` from node `start`: the length when every segment continues from the node reached so far, and the
+    // node where it ends.
+    auto walk = [&](const Id& start, const std::vector<Id>& seq) -> std::optional<std::pair<double, Id>> {
+        Id at = start;
+        double length = 0;
+        for (const Id& sid : seq) {
+            const core::Segment* s = core::findById(h.segments, sid);
+            if (!s || (s->a != at && s->b != at)) return std::nullopt;
+            at = s->a == at ? s->b : s->a;
+            length += s->length;
+        }
+        return std::make_pair(length, at);
+    };
+
     for (const core::Wire& w : h.wires) {
         WireRoute r;
         const Id na = nodeOf(h, w.from), nb = nodeOf(h, w.to);
-        if (w.from.isOpen() || w.to.isOpen()) {
-            r.problem = "open end";
+        if (w.from.isOpen() && w.to.isOpen()) {
+            r.problem = "both ends are open";
+        } else if (w.from.isOpen() || w.to.isOpen()) {
+            // NET-17: a wire with one open end (cut back or left loose in the bundle) runs along its own path from
+            // the node of its other end; the open end is where the path stops. Without a path it is in no segment.
+            const bool openFrom = w.from.isOpen();
+            const Id start = openFrom ? nb : na;
+            std::vector<Id> reversed(w.path.rbegin(), w.path.rend());
+            if (w.path.empty()) {
+                r.problem = "open end and no path along the segments";
+                if (!h.segments.empty() && !start.empty())
+                    a.issues.push_back({core::Severity::Warning, w.id,
+                                        "wire " + w.name + " has an open end and no path along the segments: it is not counted in "
+                                        "the bundle diameters; give it the path it runs along",
+                                        "NET-17"});
+            } else if (start.empty()) {
+                r.problem = "an end has no node in the topology";
+            } else {
+                // The path may be listed in either direction; the route keeps it in order from the "from" end. Walked
+                // from the connected end, a path listed from the "from" end is read backwards when "from" is the open one.
+                const std::vector<Id>& asListed = openFrom ? reversed : w.path;
+                const std::vector<Id>& otherWay = openFrom ? w.path : reversed;
+                if (auto ok = walk(start, asListed)) {
+                    r.routeLength = ok->first;
+                    r.segments = w.path;
+                    r.routed = true;
+                } else if (auto back = walk(start, otherWay)) {
+                    r.routeLength = back->first;
+                    r.segments = reversed;
+                    r.routed = true;
+                } else {
+                    r.problem = "the wire's own path is not continuous from its connected end";
+                }
+            }
         } else if (na.empty() || nb.empty()) {
             r.problem = "an end has no node in the topology";
         } else if (!w.path.empty()) {  // user path: must be a continuous chain from na to nb
@@ -333,6 +379,7 @@ Analysis analyze(const core::Harness& h, const lib::Library* library) {
     // Bundle diameters: cables count once, single wires each.
     for (auto& [sid, load] : a.segments) {
         double sumSq = 0;
+        int elements = 0;  // loose wires and outermost cables
         std::set<Id> cables;
         for (const Id& wid : load.wires) {
             const core::Wire* w = core::findById(h.wires, wid);
@@ -347,14 +394,17 @@ Analysis analyze(const core::Harness& h, const lib::Library* library) {
                 if (c) {
                     const double od = cableOd(h, *c, library, est);
                     sumSq += od * od;
+                    ++elements;
                 }
             } else {
                 const double od = wireOd(h, *w, library, est);
                 sumSq += od * od;
+                ++elements;
             }
             load.estimated = load.estimated || est;
         }
-        load.diameter = sumSq > 0 ? (load.wires.size() == 1 ? std::sqrt(sumSq) : kBundleFactor * std::sqrt(sumSq)) : 0.0;
+        // One element (a single wire, or a single cable with its own lay-up in its diameter) has no packing factor.
+        load.diameter = sumSq > 0 ? (elements == 1 ? std::sqrt(sumSq) : kBundleFactor * std::sqrt(sumSq)) : 0.0;
     }
     return a;
 }

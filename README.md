@@ -132,6 +132,7 @@ lvdharness-cli check MyProject/MyProject.lvdhp      # validate files and part re
 lvdharness-cli bom harness.lvdhw --out bom.xlsx     # derived BOM
 lvdharness-cli cutlist harness.lvdhw --out cut.csv  # cut list (also wirelist, pinout)
 lvdharness-cli connlist harness.lvdhw --out W1.xlsx # connection list workbook
+lvdharness-cli drawing MyProject/MyProject.lvdhp --out sheets/   # drawing sheets of every harness (PDF, SVG, DXF, PNG)
 lvdharness-cli step harness.lvdhw out.step --with-context
 lvdharness-cli diff old.lvdhw new.lvdhw             # revision compare
 lvdharness-cli lib show DE-9P                       # resolve a part
@@ -158,6 +159,7 @@ Requirements have identifiers (`NET-03`, `LIB-12`...) that are cited in code, te
 | Dependency | Licence | Use |
 |---|---|---|
 | Qt 6 | LGPL-3.0, dynamically linked | user interface |
+| Qt Svg | LGPL-3.0, dynamically linked | SVG export of the drawing sheets |
 | Qt Network (`QLocalServer` only) | LGPL-3.0, dynamically linked | local socket of the AI assistant (AI-06); no TCP, no internet |
 | Qt GuiPrivate (QRhi) | LGPL-3.0, dynamically linked | 3D view (from lvdCAD `render/`) |
 | Qt Shader Tools `qsb`, Qt Linguist `lrelease` (build time only, not shipped) | GPL-3.0 with Qt GPL Exception 1.0 (their output is not covered) | shader and translation compilation |

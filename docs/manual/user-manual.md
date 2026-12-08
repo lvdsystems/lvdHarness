@@ -475,7 +475,10 @@ length is *Auto* gets the length of its route plus the allowance of the connecto
   - *Fixed Wire Lengths* does the opposite: every wire keeps the length typed in the wire table. It does not change the
     segments.
 - **Bundle diameter.** It is shown on every segment and in the table, from each part's outer diameter or estimated
-  from the gauge. An asterisk marks an estimate.
+  from the gauge. An asterisk marks an estimate. Several wires and cables are packed (factor 1.2); a single wire or
+  a single cable alone on a segment is its own diameter. A wire with one open end counts on the segments of its own
+  path (its route in the harness file), from its connected end to where the path stops; without a path it is on no
+  segment, and a warning says so.
 - **Coverings, sleeves and ties.**
   - Select segments and use *Add Heat-Shrink Sleeve*, *Add Cable Tie* or *Add Covering*. *Add Covering* offers a
     braided sleeve, a convoluted tube, a heat-shrink sleeve, tape, or a covering without a part number.
@@ -673,6 +676,9 @@ kept when the sheet is regenerated. **Export PDF...** writes the whole set; **Ex
 per sheet. **Print...** opens the system print dialog and prints every sheet, scaled into the printable area of the
 paper.
 
+The same sheets come from the command line without opening the window: `lvdharness-cli drawing` writes PDF, SVG, DXF
+or PNG, for one harness or for every harness of a project (see [15](#15-command-line)).
+
 ---
 
 ## 12. Bill of materials
@@ -799,6 +805,7 @@ step, so **Ctrl+Z** takes its changes back one by one. Nothing is saved until yo
 | `wirelist`, `cutlist`, `pinout <file> [--out ...]` | production tables |
 | `connlist <file.lvdhw> [--out f.xlsx\|f.csv] [--no-unused]` | connection list workbook (see [5](#connection-list)); `--no-unused` leaves out the N.C. rows of the free pins |
 | `step <file.lvdhw> <out.step> [--with-context] [--wires]` | STEP export of the routed harness |
+| `drawing <file> --out <f.pdf\|f.svg\|f.dxf\|f.png\|folder> [--sheet 1,3-4] [--size A3] [--dpi 150] [--harness name]` | the drawing sheets, as in the Drawings stage (see [11](#11-drawings)). PDF puts every sheet in one file; SVG, DXF and PNG write one file per sheet (`<name>-<sheet>`). For a project, give a folder: one set per harness, or `--harness` for one. `--format` chooses the format when the output is a folder |
 | `import-wirelist <file.lvdhw> <list.csv> [--apply]` | preview a wire list import, or apply it and save the file |
 | `script <file.lua> [args...]`, `script --eval <code>` | run a Lua script in the sandbox |
 | `luadoc [--check <file>]` | print the Lua API reference, or check that a file matches it |
@@ -806,7 +813,7 @@ step, so **Ctrl+Z** takes its changes back one by one. Nothing is saved until yo
 | `version` | print the version |
 
 Options `--company <folder>` and `--project <file.lvdhp>` choose the library layers for `check`, `lib`, `bom`,
-`wirelist`, `cutlist` and `pinout`. The tables
+`wirelist`, `cutlist` and `pinout`; `drawing` takes `--company`. The tables
 and the BOM use the units of `--project`; for a single harness, `--inches` and `--mm2` choose them.
 
 ### Working with an AI agent (MCP)
@@ -825,7 +832,9 @@ The agent gets tools to:
 - change wires and pins;
 - group wires into cables;
 - delete objects;
-- undo.
+- undo;
+- export the drawing sheets (*export_drawing*, into the project folder only) and look at one sheet as an image
+  (*render_preview*), so the agent can check what it drew.
 
 Every change is one undo step and is saved to the file at once. If you save the file from the application in the
 meantime, the server reads it again before the next call. To avoid overwriting each other's changes, do not edit the

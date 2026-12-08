@@ -27,6 +27,7 @@ class QStackedWidget;
 class QTextBrowser;
 
 namespace lvd::mcp {
+class DrawingRenderer;
 class Server;
 class Workspace;
 }  // namespace lvd::mcp
@@ -63,6 +64,7 @@ private:
     Session& m_session;
     Selection& m_selection;
     std::unique_ptr<mcp::Workspace> m_workspace;
+    std::unique_ptr<mcp::DrawingRenderer> m_renderer;  // AI-07
     std::unique_ptr<mcp::Server> m_server;
     QLocalServer* m_listener = nullptr;
     QString m_token;
