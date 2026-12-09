@@ -785,7 +785,23 @@ else:
 - no web access.
 
 Every change it makes shows at once on the canvas, in the tables and on the other stages. Each tool call is one undo
-step, so **Ctrl+Z** takes its changes back one by one. Nothing is saved until you save.
+step, so **Ctrl+Z** takes its changes back one by one. Nothing is saved until you save. What the agent added or
+changed in its last call is selected, so you see it in every view; click anywhere to go on with your own selection.
+
+**Claude Code outside lvdHarness.** You can also work with Claude Code in a terminal or in your editor, on the documents
+open in the window:
+
+1. Turn on **Let agents started outside lvdHarness connect** in the Assistant panel. lvdHarness remembers it and
+   lets agents connect every time it starts, until you turn it off or turn the assistant off.
+2. Press **Add to Claude Code**, once. It registers `lvdharness-cli mcp --connect auto` in Claude Code for your user,
+   so Claude Code finds lvdHarness by itself in every folder.
+3. Start Claude Code anywhere and ask, for example "in lvdHarness, add a DE-9S as P3 and wire it one to one to P2".
+
+The connection is a local socket that only your user account can open, with a token that changes at every start; the
+socket and the token are in a file only you can read (`%LOCALAPPDATA%\lvdHarness\agent-session.json` on Windows).
+Claude Code may start before lvdHarness: it connects at the first tool call after you open lvdHarness, and again
+after you close and reopen it. While lvdHarness is closed, or does not let agents connect, the tools answer with what
+to turn on. Claude Code asks before each tool call unless you allow the `mcp__lvdharness` tools in its settings.
 
 ---
 
@@ -807,9 +823,11 @@ step, so **Ctrl+Z** takes its changes back one by one. Nothing is saved until yo
 | `step <file.lvdhw> <out.step> [--with-context] [--wires]` | STEP export of the routed harness |
 | `drawing <file> --out <f.pdf\|f.svg\|f.dxf\|f.png\|folder> [--sheet 1,3-4] [--size A3] [--dpi 150] [--harness name]` | the drawing sheets, as in the Drawings stage (see [11](#11-drawings)). PDF puts every sheet in one file; SVG, DXF and PNG write one file per sheet (`<name>-<sheet>`). For a project, give a folder: one set per harness, or `--harness` for one. `--format` chooses the format when the output is a folder |
 | `import-wirelist <file.lvdhw> <list.csv> [--apply]` | preview a wire list import, or apply it and save the file |
-| `script <file.lua> [args...]`, `script --eval <code>` | run a Lua script in the sandbox |
+| `script <file.lua> [args...] [--project <file.lvdhp>]`, `script --eval <code>` | run a Lua script in the sandbox; with `--project`, `lvd.tool(name, args)` runs the same tools as the AI agents on that project (below) |
 | `luadoc [--check <file>]` | print the Lua API reference, or check that a file matches it |
+| `mcpdoc [--check <file>]` | print the reference of the AI agent tools and their arguments (`docs/api/mcp-tools.md`), or check that a file matches it |
 | `mcp <file.lvdhp\|file.lvdhw> [--company <folder>]` | MCP server for AI agents (see below) |
+| `mcp --connect auto` | the same on the documents open in the application, while it lets agents connect (see [14](#14-ai-assistant)) |
 | `version` | print the version |
 
 Options `--company <folder>` and `--project <file.lvdhp>` choose the library layers for `check`, `lib`, `bom`,
@@ -824,17 +842,34 @@ under your account, and the project data you work on goes to its provider.
 
 The agent gets tools to:
 
+- create a harness in the project and set its properties (part number, revision, title, status);
 - read the harness;
-- run the checks;
-- get the BOM, wire list, cut list and pin-out;
-- search the library and show a part;
-- add connectors, splices, terminals, components and wires;
+- run the checks, and have a check explained (the rule, why it matters, the usual fixes);
+- get the BOM, wire list, cut list, pin-out and connection list;
+- search the library and show a part; save a part record into the project library;
+- add connectors, splices, terminals, components and wires; give wires a fixed length or an Auto length that
+  follows the route;
 - change wires and pins;
 - group wires into cables;
+- edit the project units, their connectors and pin signals, and the mates of the harness connectors;
+- read the topology (nodes, segments, lengths, wires carried, bundle diameter, wire routes) and edit it: branch
+  points, segments, segment lengths, the path of a wire (for a wire with an open end too);
+- add coverings, ties and labels;
+- waive a check on many objects at once (by name patterns such as `W1*`, only where the check reports a problem)
+  and remove waivers;
+- remember the harness at a checkpoint and list what changed since, or compare with an older harness file;
 - delete objects;
 - undo;
 - export the drawing sheets (*export_drawing*, into the project folder only) and look at one sheet as an image
   (*render_preview*), so the agent can check what it drew.
+
+The full list with every argument is in `docs/api/mcp-tools.md` (`lvdharness-cli mcpdoc`). The same tools run from a
+Lua script with `lvdharness-cli script <file.lua> --project <file.lvdhp>`:
+
+```lua
+lvd.tool("add_wires", {harness = "W1", wires = {{from = "P1.1", to = "P2.1", gauge_awg = 22}}})
+print(lvd.tool("run_checks", {harness = "W1"}))
+```
 
 Every change is one undo step and is saved to the file at once. If you save the file from the application in the
 meantime, the server reads it again before the next call. To avoid overwriting each other's changes, do not edit the

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "mcp/pipe_relay.h"
 
+#include <memory>
 #include <string_view>
+
+#include "core/json.h"
+#include "mcp/agent_session.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -133,6 +137,77 @@ core::Result<void> relayStdio(const std::string& address, const std::string& tok
         }
     }
     return {};
+}
+
+namespace {
+
+// A tool call that cannot reach the application: an error result the agent shows to the user.
+std::optional<std::string> offlineReply(std::string_view line, const OfflineHandler& offline, const std::string& why) {
+    auto msg = core::Json::parse(line);
+    if (msg && msg->isObject() && msg->str("method") == "tools/call") {
+        const core::Json* id = msg->find("id");
+        if (!id) return std::nullopt;
+        core::Json text = core::Json::object();
+        text.set("type", "text");
+        text.set("text", why);
+        core::Json content = core::Json::array();
+        content.push(std::move(text));
+        core::Json result = core::Json::object();
+        result.set("content", std::move(content));
+        result.set("isError", true);
+        core::Json reply = core::Json::object();
+        reply.set("jsonrpc", "2.0");
+        reply.set("id", *id);
+        reply.set("result", std::move(result));
+        return reply.dump();
+    }
+    return offline ? offline(line) : std::nullopt;
+}
+
+}  // namespace
+
+void relayAuto(const std::filesystem::path& sessionFile, const OfflineHandler& offline, std::istream& in, std::ostream& out) {
+    std::unique_ptr<Channel> ch;
+    auto connect = [&]() -> bool {
+        auto s = readAgentSession(sessionFile);
+        if (!s) return false;
+        auto c = std::make_unique<Channel>();
+        std::string reply;
+        if (!c->connect(s->address) || !c->write(s->token + "\n") || !c->readLine(reply) || reply != "ok") return false;
+        ch = std::move(c);
+        return true;
+    };
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.find_first_not_of(" \t") == std::string::npos) continue;
+        std::optional<std::string> reply;
+        bool answered = false;
+        // A second attempt only when the message could not be sent (the application was closed and opened again);
+        // once sent, a lost reply is not sent twice, so a tool never runs twice.
+        for (int attempt = 0; attempt < 2 && !answered; ++attempt) {
+            if (!ch && !connect()) break;
+            if (!ch->write(line + "\n")) {
+                ch.reset();
+                continue;
+            }
+            std::string r;
+            if (!ch->readLine(r)) {
+                ch.reset();
+                reply = offlineReply(line, offline, "lvdHarness closed the connection during the call; check the harness "
+                                                    "in the application before trying again.");
+                answered = true;
+                break;
+            }
+            if (!r.empty()) reply = std::move(r);
+            answered = true;
+        }
+        if (!answered) reply = offlineReply(line, offline, agentSessionMissingMessage());
+        if (reply) {
+            out << *reply << '\n';
+            out.flush();
+        }
+    }
 }
 
 }  // namespace lvd::mcp

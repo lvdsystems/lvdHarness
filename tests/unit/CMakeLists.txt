@@ -28,6 +28,8 @@ gtest_discover_tests(lvdharness_tests DISCOVERY_TIMEOUT 60)
 # Command-line checks that guard repository content.
 add_test(NAME SCR_04.LuaReferenceIsUpToDate
          COMMAND lvdharness-cli luadoc --check ${CMAKE_SOURCE_DIR}/docs/api/lua-reference.md)
+add_test(NAME AI_08.McpToolReferenceIsUpToDate
+         COMMAND lvdharness-cli mcpdoc --check ${CMAKE_SOURCE_DIR}/docs/api/mcp-tools.md)
 add_test(NAME LIB_11.BuiltinLibrarySelfTest COMMAND lvdharness-cli lib test)
 add_test(NAME PRJ_03.DemoFilesAreCanonical
          COMMAND lvdharness-cli resave ${CMAKE_SOURCE_DIR}/tests/data/demo/harnesses/W1.lvdhw --check)

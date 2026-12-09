@@ -52,6 +52,8 @@ public:
 
     void addTool(Tool tool);
     const std::vector<Tool>& tools() const { return m_tools; }
+    // Runs a tool directly (the Lua binding lvd.tool, SCR-02/AI-08): the reply, or the tool's error.
+    core::Result<ToolReply> call(std::string_view name, const core::Json& arguments) const;
 
     // Handles one message (a JSON object). Returns the reply, or nullopt for a notification. Never throws.
     std::optional<std::string> handle(std::string_view message);

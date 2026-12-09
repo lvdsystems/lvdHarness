@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "app/assistant.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
@@ -18,6 +19,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QSignalBlocker>
 #include <QSettings>
 #include <QStackedWidget>
 #include <QStandardPaths>
@@ -36,6 +38,7 @@
 #include "app/session.h"
 #include "core/naming.h"
 #include "lvd/version.h"
+#include "mcp/agent_session.h"
 #include "mcp/drawing_tools.h"
 #include "mcp/harness_tools.h"
 #include "mcp/server.h"
@@ -75,6 +78,24 @@ public:
     core::Result<std::string> changed(core::HarnessDocument&) override {
         return std::string("The change is in the document open in lvdHarness (not saved yet).");
     }
+    std::filesystem::path folder() const override {
+        if (!m_session.projectFile().empty()) return m_session.projectFile().parent_path();
+        if (m_session.harnessCount() > 0) return m_session.harnessFile(0).parent_path();
+        return {};
+    }
+    core::Result<std::string> createHarness(const std::string& fileName) override {
+        if (auto r = m_session.addHarness(QString::fromStdString(fileName)); !r) return std::unexpected(r.error());
+        return nameOf(m_session.harnessCount() - 1);
+    }
+    core::Result<std::string> setUnits(std::vector<core::Unit> units) override {
+        if (auto r = m_session.setUnits(std::move(units)); !r) return std::unexpected(r.error());
+        return std::string("The change is in the project open in lvdHarness (not saved yet).");
+    }
+    core::Result<std::filesystem::path> projectLibraryDir() override { return m_session.projectLibraryDir(); }
+    core::Result<void> reloadLibrary() override {
+        m_session.reloadLibrary();
+        return {};
+    }
 
 private:
     std::string nameOf(int i) const {
@@ -113,13 +134,15 @@ AssistantBridge::AssistantBridge(Session& session, Selection& selection, QObject
         return {};
     });
     // The selection of the user, so "these wires" means something.
-    m_server->addTool({"get_selection", "The objects the user has selected in lvdHarness, and the current harness.", mcp::schemaObject({}),
+    m_server->addTool({"get_selection", mcp::kSelectionToolDescription, mcp::schemaObject({}),
                        true, [this](const core::Json&) -> core::Result<std::string> {
                            core::HarnessDocument* doc = m_session.current();
                            if (!doc) return core::fail(core::ErrorCode::NotFound, "no project is open in lvdHarness");
                            const core::Harness& h = doc->harness();
                            std::string names;
-                           for (const core::Id& id : m_selection.ids()) {
+                           // The objects selected after the agent's own change are not the user's selection.
+                           const bool agents = !m_highlight.empty() && m_selection.ids() == m_highlight;
+                           for (const core::Id& id : agents ? std::vector<core::Id>{} : m_selection.ids()) {
                                std::string n;
                                if (const auto* c = core::findById(h.connectors, id)) n = c->refdes;
                                else if (const auto* w = core::findById(h.wires, id)) n = w->name;
@@ -135,7 +158,9 @@ AssistantBridge::AssistantBridge(Session& session, Selection& selection, QObject
                        }});
 }
 
-AssistantBridge::~AssistantBridge() = default;
+AssistantBridge::~AssistantBridge() {
+    withdraw();
+}
 
 bool AssistantBridge::start() {
     if (isListening()) return true;
@@ -196,12 +221,53 @@ void AssistantBridge::read(QLocalSocket* s) {
             s->write("ok\n");
             continue;
         }
-        const QJsonObject req = objectOf(line);
-        if (req.value("method").toString() == "tools/call") emit toolCalled(req.value("params").toObject().value("name").toString());
-        const auto reply = m_server->handle(std::string_view(line.constData(), static_cast<std::size_t>(line.size())));
-        s->write(reply ? QByteArray::fromStdString(*reply) : QByteArray());
+        s->write(callTool(line));
         s->write("\n");
     }
+}
+
+QByteArray AssistantBridge::callTool(const QByteArray& line) {
+    const QJsonObject req = objectOf(line);
+    const bool isCall = req.value("method").toString() == "tools/call";
+    if (isCall) emit toolCalled(req.value("params").toObject().value("name").toString());
+    // AI-12: what the call adds or changes on the current harness is selected afterwards, so the views show it.
+    std::vector<core::Id> changed;
+    core::HarnessDocument* doc = isCall ? m_session.current() : nullptr;
+    const int observer = doc ? doc->addObserver([&changed](std::span<const core::Change> changes) {
+        for (const core::Change& c : changes) {
+            if (c.type == core::ChangeType::Removed || c.id.empty()) continue;
+            if (c.kind == core::EntityKind::Info || c.kind == core::EntityKind::Waiver || c.kind == core::EntityKind::Item) continue;
+            if (std::find(changed.begin(), changed.end(), c.id) == changed.end()) changed.push_back(c.id);
+        }
+    })
+                             : 0;
+    const auto reply = m_server->handle(std::string_view(line.constData(), static_cast<std::size_t>(line.size())));
+    if (doc) doc->removeObserver(observer);
+    if (!changed.empty() && m_session.current() == doc) {
+        m_highlight = changed;
+        m_selection.set(std::move(changed), this);
+    }
+    return reply ? QByteArray::fromStdString(*reply) : QByteArray();
+}
+
+bool AssistantBridge::publish() {
+    if (!start()) return false;
+    mcp::AgentSession info;
+    info.address = address().toStdString();
+    info.token = m_token.toStdString();
+    info.pid = QCoreApplication::applicationPid();
+    if (auto r = mcp::writeAgentSession(mcp::agentSessionFile(), info); !r) {
+        m_error = QString::fromStdString(r.error().message);
+        return false;
+    }
+    m_published = true;
+    return true;
+}
+
+void AssistantBridge::withdraw() {
+    if (!m_published) return;
+    mcp::removeAgentSession(mcp::agentSessionFile(), m_token.toStdString());
+    m_published = false;
 }
 
 // ---- agents -------------------------------------------------------------------------------------------------------
@@ -485,6 +551,21 @@ AssistantPanel::AssistantPanel(Session& session, Selection& selection, QWidget* 
     buttons->addWidget(m_stop);
     buttons->addWidget(m_send);
     cl->addLayout(buttons);
+    // AI-12: Claude Code (or another agent) started outside lvdHarness, in a terminal or an editor.
+    auto* external = new QHBoxLayout;
+    m_external = new QCheckBox(tr("Let agents started outside lvdHarness connect"), on);
+    m_external->setObjectName("assistantExternal");
+    m_external->setToolTip(tr("Claude Code in a terminal or an editor works on the documents open here, through "
+                              "lvdharness-cli mcp --connect auto. Only your user account can connect."));
+    m_register = new QPushButton(tr("Add to Claude Code"), on);
+    m_register->setObjectName("assistantRegister");
+    m_register->setToolTip(tr("Registers lvdHarness in Claude Code for your user, once: Claude Code then finds it by "
+                              "itself in every folder."));
+    connect(m_external, &QCheckBox::toggled, this, &AssistantPanel::setExternalAgentsAllowed);
+    connect(m_register, &QPushButton::clicked, this, &AssistantPanel::registerWithClaudeCode);
+    external->addWidget(m_external, 1);
+    external->addWidget(m_register);
+    cl->addLayout(external);
     m_pages->addWidget(on);
 
     connect(m_bridge.get(), &AssistantBridge::toolCalled, this, [this](const QString& name) {
@@ -492,6 +573,11 @@ AssistantPanel::AssistantPanel(Session& session, Selection& selection, QWidget* 
     });
     m_pages->setCurrentIndex(assistantOn() ? 1 : 0);
     if (assistantOn()) refreshAgents();
+    {
+        const QSignalBlocker block(m_external);
+        m_external->setChecked(externalAgentsAllowed());
+    }
+    if (assistantOn() && externalAgentsAllowed()) setExternalAgentsAllowed(true);
     updateState();
 }
 
@@ -512,7 +598,80 @@ void AssistantPanel::setAssistantOn(bool on) {
     QSettings().setValue("assistant/enabled", on);
     m_pages->setCurrentIndex(on ? 1 : 0);
     if (on) refreshAgents();
+    if (on && externalAgentsAllowed()) setExternalAgentsAllowed(true);
+    if (!on) m_bridge->withdraw();
     updateState();
+}
+
+bool AssistantPanel::externalAgentsAllowed() const {
+    return QSettings().value("assistant/external", false).toBool();
+}
+
+void AssistantPanel::setExternalAgentsAllowed(bool on) {
+    QSettings().setValue("assistant/external", on);
+    {
+        const QSignalBlocker block(m_external);
+        m_external->setChecked(on);
+    }
+    if (!on || !assistantOn()) {
+        m_bridge->withdraw();
+        updateState();
+        return;
+    }
+    if (!m_bridge->publish())
+        m_status->setText(tr("Agents outside lvdHarness cannot connect: %1").arg(m_bridge->errorString()));
+    else
+        m_status->setText(tr("Agents started outside lvdHarness can connect (lvdharness-cli mcp --connect auto)."));
+    updateState();
+}
+
+bool AssistantPanel::registerWithClaudeCode() {
+    if (m_registerProcess) return false;
+    QString claude;
+    for (const AgentInfo& a : m_agents)
+        if (a.id == "claude") claude = a.program;
+    if (claude.isEmpty()) {
+        m_status->setText(tr("Claude Code was not found on this computer."));
+        return false;
+    }
+    // Replace an older registration (another install folder), then add this one, for every folder of this user.
+    const QStringList remove{"mcp", "remove", "--scope", "user", "lvdharness"};
+    const QStringList add{"mcp", "add", "--scope", "user", "lvdharness", "--", cliPath(), "mcp", "--connect", "auto"};
+    auto* p = new QProcess(this);
+    m_registerProcess = p;
+    p->setProcessChannelMode(QProcess::MergedChannels);
+    m_status->setText(tr("Adding lvdHarness to Claude Code..."));
+    connect(p, &QProcess::finished, this, [this, p, claude, add](int, QProcess::ExitStatus) {
+        p->deleteLater();
+        auto* q = new QProcess(this);
+        m_registerProcess = q;
+        q->setProcessChannelMode(QProcess::MergedChannels);
+        connect(q, &QProcess::finished, this, [this, q](int code, QProcess::ExitStatus status) {
+            const QString out = QString::fromUtf8(q->readAll()).trimmed();
+            q->deleteLater();
+            m_registerProcess = nullptr;
+            if (status == QProcess::NormalExit && code == 0)
+                m_status->setText(tr("lvdHarness is in Claude Code now. Start Claude Code anywhere and ask it to work on "
+                                     "the open harness."));
+            else
+                m_status->setText(tr("Claude Code could not add lvdHarness: %1").arg(out.left(400)));
+        });
+        connect(q, &QProcess::errorOccurred, this, [this, q](QProcess::ProcessError e) {
+            if (e != QProcess::FailedToStart) return;
+            q->deleteLater();
+            m_registerProcess = nullptr;
+            m_status->setText(tr("Claude Code could not be started."));
+        });
+        q->start(claude, add);
+    });
+    connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) {
+        if (e != QProcess::FailedToStart) return;
+        p->deleteLater();
+        m_registerProcess = nullptr;
+        m_status->setText(tr("Claude Code could not be started."));
+    });
+    p->start(claude, remove);
+    return true;
 }
 
 void AssistantPanel::askToEnable() {
@@ -563,6 +722,8 @@ void AssistantPanel::updateState() {
     m_stop->setEnabled(running);
     m_agentBox->setEnabled(!running && !m_agents.empty());
     m_new->setEnabled(!running);
+    const bool claude = std::any_of(m_agents.begin(), m_agents.end(), [](const AgentInfo& a) { return a.id == "claude"; });
+    m_register->setEnabled(claude && !m_registerProcess);
 }
 
 QString AssistantPanel::context() const {

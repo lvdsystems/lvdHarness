@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "mcp/harness_tools.h"
 
+#include "mcp/design_tools.h"
+#include "mcp/tool_support.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -16,8 +19,11 @@
 #include "core/naming.h"
 #include "core/ops.h"
 #include "core/units.h"
+#include "core/uuid.h"
 #include "core/validate.h"
+#include "exchange/connection_list.h"
 #include "exchange/production.h"
+#include "layout/layout.h"
 #include "exchange/wirelist.h"
 #include "table/table.h"
 
@@ -27,7 +33,7 @@ namespace fs = std::filesystem;
 using core::Json;
 using core::Result;
 
-namespace {
+namespace detail {
 
 core::Error err(std::string message) {
     return core::Error{core::ErrorCode::InvalidFormat, std::move(message)};
@@ -150,6 +156,8 @@ Result<std::string> step(Workspace& ws, core::HarnessDocument& doc, const std::s
     const std::size_t before = doc.undoCount();
     doc.beginGroup(text);
     Result<std::string> r = fn();
+    // Wires with LengthMode::Auto follow the topology after every change, as in the Layout stage.
+    if (r) doc.execute("Update lengths", layout::syncLengthCommands(doc.harness()));
     doc.endGroup();
     if (!r) {
         if (doc.undoCount() > before) doc.undo();
@@ -186,6 +194,12 @@ Result<lib::Part> partOfKind(const lib::Library& library, const std::string& pn,
         return std::unexpected(err(pn + " is a " + std::string(lib::toString(p->kind)) + ", not a " + std::string(lib::toString(kind))));
     return p;
 }
+
+}  // namespace detail
+
+namespace {
+
+using namespace detail;
 
 // ---- read-only tools ---------------------------------------------------------------------------------------------
 
@@ -316,6 +330,7 @@ Result<std::string> getHarness(Workspace& ws, const Json& args) {
         if (!w.signal.empty()) j.set("signal", w.signal);
         if (!w.part.empty()) j.set("part", partText(w.part));
         if (w.length > 0) j.set("length_mm", w.length);
+        if (w.lengthMode == core::LengthMode::Auto) j.set("length_mode", "auto");
         if (!w.cable.empty()) j.set("cable", objectName(h, w.cable));
         if (!w.notes.empty()) j.set("notes", w.notes);
         wires.push(std::move(j));
@@ -363,7 +378,12 @@ Result<std::string> getTable(Workspace& ws, const Json& args) {
         for (const table::Sheet& s : exchange::pinoutSheets(h, &ws.library(), units)) out += s.name + "\n" + table::toCsv(s) + "\n";
         return out;
     }
-    return std::unexpected(err("argument \"table\" must be bom, wirelist, cutlist or pinout"));
+    if (*which == "connlist") {
+        exchange::ConnectionListInfo info;
+        if (ws.project()) info.project = ws.project()->name;
+        return table::toCsv(exchange::connectionListSheets(h, &ws.library(), units, info).back());
+    }
+    return std::unexpected(err("argument \"table\" must be bom, wirelist, cutlist, pinout or connlist"));
 }
 
 Result<std::string> searchLibrary(Workspace& ws, const Json& args) {
@@ -545,7 +565,8 @@ Result<void> wireFields(const lib::Library& library, const core::Harness& h, con
     auto pn = optString(j, "part_number");
     auto gauge = optNumber(j, "gauge_awg");
     auto length = optNumber(j, "length_mm");
-    for (const auto* r : {&name, &color, &signal, &notes, &pn})
+    auto mode = optString(j, "length_mode");
+    for (const auto* r : {&name, &color, &signal, &notes, &pn, &mode})
         if (!*r) return std::unexpected(r->error());
     if (!gauge) return std::unexpected(gauge.error());
     if (!length) return std::unexpected(length.error());
@@ -575,6 +596,12 @@ Result<void> wireFields(const lib::Library& library, const core::Harness& h, con
         if (**length < 0 || **length > 1e6) return std::unexpected(err("length_mm must be between 0 and 1000000"));
         w.length = **length;
         w.lengthMode = core::LengthMode::Fixed;
+    }
+    if (*mode) {
+        if (**mode == "auto") w.lengthMode = core::LengthMode::Auto;
+        else if (**mode == "fixed") w.lengthMode = core::LengthMode::Fixed;
+        else return std::unexpected(err("length_mode must be \"auto\" or \"fixed\""));
+        if (*length && w.lengthMode == core::LengthMode::Auto) return std::unexpected(err("length_mm is a fixed length: give it or length_mode \"auto\", not both"));
     }
     return {};
 }
@@ -784,18 +811,31 @@ Result<std::string> deleteObjects(Workspace& ws, const Json& args) {
     core::HarnessDocument& doc = **d;
     auto list = optArray(args, "objects");
     if (!list) return std::unexpected(list.error());
-    std::vector<core::Id> ids;
+    std::vector<core::Id> ids, topology;
     std::string names;
+    const core::Harness& h = doc.harness();
     for (const Json& j : *list) {
         if (!j.isString()) return std::unexpected(err("argument \"objects\" lists names"));
-        const auto id = findObject(doc.harness(), j.str());
-        if (!id) return std::unexpected(err("nothing is called \"" + j.str() + "\""));
-        ids.push_back(*id);
+        if (const auto id = findObject(h, j.str())) {
+            ids.push_back(*id);
+        } else {
+            // Topology: nodes and segments by name, coverings, ties and labels by id (NET-17, NET-19, LBL-05).
+            core::Id t;
+            for (const auto& n : h.nodes) if (n.name == j.str() || n.id == j.str()) t = n.id;
+            for (const auto& s : h.segments) if (s.name == j.str() || s.id == j.str()) t = s.id;
+            for (const auto& c : h.coverings) if (c.id == j.str()) t = c.id;
+            for (const auto& x : h.ties) if (x.id == j.str()) t = x.id;
+            for (const auto& l : h.labels) if (l.id == j.str()) t = l.id;
+            if (t.empty()) return std::unexpected(err("nothing is called \"" + j.str() + "\" (get_harness and get_topology list the names and ids)"));
+            topology.push_back(t);
+        }
         names += " " + j.str();
     }
-    if (ids.empty()) return std::unexpected(err("argument \"objects\" is required"));
+    if (ids.empty() && topology.empty()) return std::unexpected(err("argument \"objects\" is required"));
     return step(ws, doc, "Delete", [&]() -> Result<std::string> {
-        core::ops::removeObjects(doc, ids);
+        if (!topology.empty())
+            if (auto r = layout::removeTopologyObjects(doc, topology); !r) return std::unexpected(r.error());
+        if (!ids.empty()) core::ops::removeObjects(doc, ids);
         return "Deleted" + names + ".";
     });
 }
@@ -819,6 +859,8 @@ Result<std::string> undo(Workspace& ws, const Json& args) {
 Result<std::unique_ptr<FileWorkspace>> FileWorkspace::open(const fs::path& file, const Options& options) {
     std::unique_ptr<FileWorkspace> ws(new FileWorkspace);
     ws->m_input = file;
+    ws->m_companyLibrary = options.companyLibrary;
+    ws->m_fixedRoots = options.libraryRoots;
     std::vector<fs::path> files;
     fs::path projectFile;
     if (core::hasExtension(file, core::kProjectExtension)) {
@@ -906,6 +948,92 @@ Result<std::string> FileWorkspace::changed(core::HarnessDocument& doc) {
     return core::fail(core::ErrorCode::Internal, "the document is not in this workspace");
 }
 
+fs::path FileWorkspace::folder() const {
+    return fs::absolute(m_input).parent_path();
+}
+
+Result<void> FileWorkspace::saveProject() {
+    if (!m_project) return core::fail(core::ErrorCode::Unsupported, "not a project");
+    return core::saveProjectFile(m_input, *m_project);
+}
+
+Result<std::string> FileWorkspace::createHarness(const std::string& fileName) {
+    if (!m_project) return core::fail(core::ErrorCode::Unsupported, "harnesses can only be added to a project: open the .lvdhp file");
+    if (fileName.empty() || fileName.size() > 100 || fileName.find_first_of("/\\:*?\"<>|") != std::string::npos || fileName.front() == '.')
+        return std::unexpected(err("\"" + fileName + "\" cannot be used as a file name: use letters, digits, '-' and '_'"));
+    const std::string rel = "harnesses/" + fileName + std::string(core::kHarnessExtension);
+    for (const std::string& existing : m_project->harnesses)
+        if (existing == rel) return std::unexpected(err("the project already has a harness " + fileName));
+    const fs::path file = (folder() / fs::path(std::u8string(rel.begin(), rel.end()))).lexically_normal();
+    std::error_code ec;
+    if (fs::exists(file, ec)) return core::fail(core::ErrorCode::Io, "the file " + rel + " already exists");
+    fs::create_directories(file.parent_path(), ec);
+    core::Harness h;
+    h.id = core::newUuid();
+    h.info.title = fileName;
+    if (auto r = core::saveHarnessFile(file, h); !r) return std::unexpected(r.error());
+    m_project->harnesses.push_back(rel);
+    if (auto r = saveProject(); !r) return std::unexpected(r.error());
+    Entry e;
+    e.file = file;
+    if (auto r = load(e); !r) return std::unexpected(r.error());
+    e.name = fileName;
+    for (const Entry& other : m_entries)
+        if (other.name == e.name) e.name = fileName + " (" + rel + ")";
+    m_entries.push_back(std::move(e));
+    return m_entries.back().name;
+}
+
+Result<std::string> FileWorkspace::setUnits(std::vector<core::Unit> units) {
+    if (!m_project) return core::fail(core::ErrorCode::Unsupported, "units belong to a project: open the .lvdhp file");
+    core::Project p = *m_project;
+    p.units = std::move(units);
+    for (const core::Issue& i : core::validate(p))
+        if (i.severity == core::Severity::Error) return std::unexpected(err(i.message));
+    *m_project = std::move(p);
+    if (auto r = saveProject(); !r) return std::unexpected(r.error());
+    return "Saved " + m_input.filename().string() + ".";
+}
+
+Result<fs::path> FileWorkspace::projectLibraryDir() {
+    if (!m_project) return core::fail(core::ErrorCode::Unsupported, "a project library needs a project: open the .lvdhp file");
+    if (m_project->libraries.empty()) {
+        m_project->libraries.push_back("library");
+        if (auto r = saveProject(); !r) return std::unexpected(r.error());
+    }
+    const std::string& rel = m_project->libraries.front();
+    const fs::path dir = (folder() / fs::path(std::u8string(rel.begin(), rel.end()))).lexically_normal();
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (ec) return core::fail(core::ErrorCode::Io, "cannot create " + dir.generic_string() + ": " + ec.message());
+    return dir;
+}
+
+Result<void> FileWorkspace::reloadLibrary() {
+    std::vector<lib::LibraryRoot> roots = m_fixedRoots;
+    if (roots.empty()) roots = lib::standardRoots(m_companyLibrary, m_project ? m_input : fs::path{}, m_project ? m_project->libraries : std::vector<std::string>{});
+    else if (m_project)
+        for (const std::string& rel : m_project->libraries)
+            roots.push_back({lib::Layer::Project, (folder() / fs::path(std::u8string(rel.begin(), rel.end()))).lexically_normal()});
+    m_library.load(roots);
+    return {};
+}
+
+// ---- Workspace defaults ----------------------------------------------------------------------------------------------
+
+Result<std::string> Workspace::createHarness(const std::string&) {
+    return core::fail(core::ErrorCode::Unsupported, "harnesses cannot be created here");
+}
+Result<std::string> Workspace::setUnits(std::vector<core::Unit>) {
+    return core::fail(core::ErrorCode::Unsupported, "units cannot be changed here");
+}
+Result<fs::path> Workspace::projectLibraryDir() {
+    return core::fail(core::ErrorCode::Unsupported, "there is no project library here");
+}
+Result<void> Workspace::reloadLibrary() {
+    return {};
+}
+
 // ---- registration --------------------------------------------------------------------------------------------------
 
 std::string harnessInstructions() {
@@ -916,7 +1044,10 @@ std::string harnessInstructions() {
            "search_library and get_part (a generator decodes full part numbers such as D38999/26WB35SN or DE-9S). Every "
            "editing tool is one undo step and is saved at once; undo takes the last step back. Gauges are AWG numbers "
            "(1/0 = 0, 2/0 = -1), lengths millimetres, colours codes such as RD, BK, WH/BU. Run run_checks after a set of "
-           "changes and fix what it reports. render_preview shows a drawing sheet as an image (sheet 1 is the wiring "
+           "changes and fix what it reports (explain_check tells what a check means and how to fix it; add_waivers accepts "
+           "an issue on purpose, with the reason). The topology (get_topology) holds the bundle segments between connectors "
+           "and branch points: add_segment, route_wires, add_covering, add_tie, add_label. Project units (set_unit) describe "
+           "the boards the harness plugs into. checkpoint and diff show the user what you changed. render_preview shows a drawing sheet as an image (sheet 1 is the wiring "
            "diagram), to check the result; export_drawing writes the sheets into the project folder.";
 }
 
@@ -930,6 +1061,7 @@ void addHarnessTools(Server& server, Workspace& ws) {
                                         {"signal", schemaString("Signal name, e.g. 28V, CAN_H.")},
                                         {"part_number", schemaString("Wire part number from the library (\"\" removes it).")},
                                         {"length_mm", schemaNumber("Fixed length in mm.")},
+                                        {"length_mode", schemaString("auto: the length follows the route along the segments (NET-17); fixed: length_mm.", {"auto", "fixed"})},
                                         {"notes", schemaString("Notes.")}},
                                        {"from", "to"});
     // The same fields, all optional, plus the wire to change.
@@ -942,6 +1074,7 @@ void addHarnessTools(Server& server, Workspace& ws) {
                                {"signal", schemaString("Signal name.")},
                                {"part_number", schemaString("Wire part number (\"\" removes it).")},
                                {"length_mm", schemaNumber("Fixed length in mm.")},
+                               {"length_mode", schemaString("auto: the length follows the route; fixed: keeps the length.", {"auto", "fixed"})},
                                {"notes", schemaString("Notes.")}},
                               {"wire"});
     const Json pinItem = schemaObject({{"cavity", schemaString("Cavity name as in the part, e.g. 1, A, 12a.")},
@@ -957,8 +1090,12 @@ void addHarnessTools(Server& server, Workspace& ws) {
                     schemaObject({{"harness", harnessArg()}}), true, [w](const Json& a) { return getHarness(*w, a); }});
     server.addTool({"run_checks", "Runs the design checks (structure, part numbers, gauges, contacts, mating...) and lists the problems.",
                     schemaObject({{"harness", harnessArg()}}), true, [w](const Json& a) { return runChecks(*w, a); }});
-    server.addTool({"get_table", "A production table as CSV: bom, wirelist, cutlist (with strip lengths and tools) or pinout.",
-                    schemaObject({{"harness", harnessArg()}, {"table", schemaString("Which table.", {"bom", "wirelist", "cutlist", "pinout"})}}, {"table"}),
+    server.addTool({"get_table",
+                    "A production table as CSV: bom, wirelist, cutlist (with strip lengths and tools), pinout or connlist (the "
+                    "connection list, IO-08).",
+                    schemaObject({{"harness", harnessArg()},
+                                  {"table", schemaString("Which table.", {"bom", "wirelist", "cutlist", "pinout", "connlist"})}},
+                                 {"table"}),
                     true, [w](const Json& a) { return getTable(*w, a); }});
     server.addTool({"search_library",
                     "Searches the part library (generators and records) by text, optionally by kind. A complete part number is "
@@ -1025,11 +1162,14 @@ void addHarnessTools(Server& server, Workspace& ws) {
                                   {"cable", schemaString("Name of an existing flat cable to terminate again.")}},
                                  {"connectors", "part_number"}),
                     false, [w](const Json& a) { return makeFlatCable(*w, a); }});
-    server.addTool({"delete_objects", "Deletes connectors, splices, terminals, components, cables (with their cores) and wires by name.",
+    server.addTool({"delete_objects",
+                    "Deletes connectors, splices, terminals, components, cables (with their cores) and wires by name, and topology "
+                    "objects: nodes and segments by name, coverings, ties and labels by the id get_topology gives.",
                     schemaObject({{"harness", harnessArg()}, {"objects", schemaArray("Names.", schemaString("Name."))}}, {"objects"}), false,
                     [w](const Json& a) { return deleteObjects(*w, a); }});
     server.addTool({"undo", "Takes back the last change of the harness.", schemaObject({{"harness", harnessArg()}}), false,
                     [w](const Json& a) { return undo(*w, a); }});
+    addDesignTools(server, ws);  // AI-08
 }
 
 }  // namespace lvd::mcp

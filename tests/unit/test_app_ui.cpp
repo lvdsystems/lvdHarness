@@ -33,6 +33,7 @@
 #include "app/color_picker.h"
 #include "app/drawing.h"
 #include "app/drawing_export.h"
+#include "mcp/agent_session.h"
 #include "mcp/server.h"
 #include "app/main_window.h"
 #include "app/wire_colors.h"
@@ -71,6 +72,7 @@
 #include <QGraphicsItem>
 #include <QPrinter>
 #include <QSettings>
+#include <QUuid>
 #include <QTemporaryDir>
 #include <fstream>
 #include "app/library_dock.h"
@@ -3942,4 +3944,65 @@ int main(int argc, char** argv) {
     QApplication::setApplicationName("lvdHarness-tests");  // keep the user's settings untouched
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
+}
+
+// AI-12: an agent started outside lvdHarness (Claude Code registered with `mcp --connect auto`) finds the open
+// documents by itself once the user lets it, its changes are selected in the views, and it is told how to connect
+// while it may not.
+TEST(AI_12, ExternalAgentsConnectThroughTheSessionFile) {
+    const QDir tmp(QDir::temp().filePath("lvdh_ai12_" + QUuid::createUuid().toString(QUuid::WithoutBraces)));
+    const QString file = tmp.filePath("agent-session.json");
+    const QByteArray previous = qgetenv("LVDHARNESS_AGENT_SESSION");
+    qputenv("LVDHARNESS_AGENT_SESSION", file.toUtf8());
+    DemoCopy demo;
+    {
+        MainWindow w;
+        ASSERT_TRUE(w.openFile(demo.project(), false));
+        settle();
+        app::AssistantPanel* panel = w.assistant();
+        panel->setAssistantOn(true);
+        panel->setExternalAgentsAllowed(false);
+        core::HarnessDocument* doc = w.session().current();
+        const std::size_t wires = doc->harness().wires.size();
+        const QByteArray session =
+            R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}})"
+            "\n"
+            R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"add_wires","arguments":{"wires":[{"from":"P1.4","to":"P2.4","color":"GN"}]}}})"
+            "\n"
+            R"({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_selection","arguments":{}}})"
+            "\n";
+        QString err;
+        // Not allowed: the agent is told what to turn on, nothing changes.
+        auto [rc, out] = runPumped(LVD_CLI_PATH, {"mcp", "--connect", "auto"}, session, &err);
+        EXPECT_EQ(rc, 0) << err.toStdString();
+        EXPECT_TRUE(out.contains("Let agents started outside lvdHarness connect")) << out.toStdString();
+        EXPECT_EQ(doc->harness().wires.size(), wires);
+        EXPECT_FALSE(QFile::exists(file));
+
+        // Allowed: the session file appears and the same command reaches the open document.
+        panel->setExternalAgentsAllowed(true);
+        ASSERT_TRUE(QFile::exists(file));
+        std::tie(rc, out) = runPumped(LVD_CLI_PATH, {"mcp", "--connect", "auto"}, session, &err);
+        EXPECT_EQ(rc, 0) << err.toStdString();
+        ASSERT_EQ(doc->harness().wires.size(), wires + 1) << out.toStdString();
+        EXPECT_TRUE(out.contains("not saved yet")) << out.toStdString();
+        // The new wire is selected for the user to see; it is not reported as the user's own selection.
+        ASSERT_EQ(w.selection().ids().size(), 1u);
+        EXPECT_EQ(w.selection().ids()[0], doc->harness().wires.back().id);
+        EXPECT_TRUE(out.contains("Selected: nothing")) << out.toStdString();
+        EXPECT_FALSE(panel->findChild<QPushButton*>("assistantRegister") == nullptr);
+
+        // Turned off again: the file goes, and so does the connection for the next agent.
+        panel->setExternalAgentsAllowed(false);
+        EXPECT_FALSE(QFile::exists(file));
+        panel->setExternalAgentsAllowed(true);
+        EXPECT_TRUE(QFile::exists(file));
+        panel->setAssistantOn(false);
+        EXPECT_FALSE(QFile::exists(file));
+        QSettings().remove("assistant/external");
+    }
+    EXPECT_FALSE(QFile::exists(file));
+    if (previous.isEmpty()) qunsetenv("LVDHARNESS_AGENT_SESSION");
+    else qputenv("LVDHARNESS_AGENT_SESSION", previous);
+    QDir(tmp).removeRecursively();
 }

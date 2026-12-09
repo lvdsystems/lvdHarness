@@ -17,6 +17,9 @@
 #include <memory>
 #include <vector>
 
+#include "core/harness.h"
+
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLocalServer;
@@ -54,12 +57,23 @@ public:
     QString errorString() const { return m_error; }
     mcp::Server& server() { return *m_server; }
 
+    // AI-12: lets agents started outside lvdHarness connect: listens and writes the session file
+    // (mcp::agentSessionFile()) that `lvdharness-cli mcp --connect auto` reads; withdraw() removes it.
+    bool publish();
+    void withdraw();
+    bool isPublished() const { return m_published; }
+
+    // Objects the agent added or changed in its last call on the current harness; they are selected so the views
+    // show them, until the user selects something else (AI-12).
+    const std::vector<core::Id>& agentChanges() const { return m_highlight; }
+
 signals:
     void toolCalled(const QString& name);
 
 private:
     void accept();
     void read(QLocalSocket* socket);
+    QByteArray callTool(const QByteArray& line);
 
     Session& m_session;
     Selection& m_selection;
@@ -71,6 +85,8 @@ private:
     QString m_error;
     QHash<QLocalSocket*, QByteArray> m_buffers;
     QHash<QLocalSocket*, bool> m_authorised;
+    bool m_published = false;
+    std::vector<core::Id> m_highlight;
 };
 
 // ---- agent tools ------------------------------------------------------------------------------------------------
@@ -137,6 +153,12 @@ public:
     bool isRunning() const;
     QString transcript() const { return m_markdown; }
     AssistantBridge& bridge() { return *m_bridge; }
+    // AI-12: agents started outside lvdHarness may connect (remembered; only while the assistant is on).
+    bool externalAgentsAllowed() const;
+    void setExternalAgentsAllowed(bool on);
+    // Registers `lvdharness-cli mcp --connect auto` in Claude Code for this user (`claude mcp add --scope user`),
+    // so Claude Code started anywhere finds lvdHarness by itself; runs in the background, the result in the status.
+    bool registerWithClaudeCode();
 
 signals:
     void message(const QString& text);
@@ -174,6 +196,9 @@ private:
     QPushButton* m_send = nullptr;
     QPushButton* m_stop = nullptr;
     QPushButton* m_new = nullptr;
+    QCheckBox* m_external = nullptr;
+    QPushButton* m_register = nullptr;
+    QPointer<QProcess> m_registerProcess;
     QLabel* m_status = nullptr;
 };
 

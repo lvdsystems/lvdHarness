@@ -32,6 +32,18 @@ public:
     virtual core::Result<core::HarnessDocument*> document(const std::string& name) = 0;
     // A tool changed `doc` or took a step back: the file workspace saves it. The text names where it went.
     virtual core::Result<std::string> changed(core::HarnessDocument& doc) = 0;
+
+    // The project folder (or the folder of the harness file); relative paths given to the tools are inside it.
+    virtual std::filesystem::path folder() const = 0;
+    // Project edits (AI-08). The defaults say they are not possible here.
+    // A new harness "harnesses/<fileName>.lvdhw" in the project; returns the name to give the tools for it.
+    virtual core::Result<std::string> createHarness(const std::string& fileName);
+    // Replaces the units of the project (PRJ-04), checked first; the text names where it went.
+    virtual core::Result<std::string> setUnits(std::vector<core::Unit> units);
+    // The project's own library folder (created, and added to the project, when it has none) (LIB-12).
+    virtual core::Result<std::filesystem::path> projectLibraryDir();
+    // Reads the library again after a part record was saved.
+    virtual core::Result<void> reloadLibrary();
 };
 
 // Harnesses of a project file (.lvdhp) or one harness file (.lvdhw), saved after every change. A file changed on
@@ -49,6 +61,11 @@ public:
     std::vector<std::string> harnessNames() const override;
     core::Result<core::HarnessDocument*> document(const std::string& name) override;
     core::Result<std::string> changed(core::HarnessDocument& doc) override;
+    std::filesystem::path folder() const override;
+    core::Result<std::string> createHarness(const std::string& fileName) override;
+    core::Result<std::string> setUnits(std::vector<core::Unit> units) override;
+    core::Result<std::filesystem::path> projectLibraryDir() override;
+    core::Result<void> reloadLibrary() override;
     // The file given to open() and the harness file of `doc` (empty if not one of ours), for the drawing tools (AI-07).
     const std::filesystem::path& inputFile() const { return m_input; }
     std::filesystem::path fileOf(const core::HarnessDocument& doc) const;
@@ -65,8 +82,12 @@ private:
     FileWorkspace() = default;
     core::Result<void> load(Entry& e);
 
+    core::Result<void> saveProject();
+
     lib::Library m_library;
     std::filesystem::path m_input;
+    std::filesystem::path m_companyLibrary;
+    std::vector<lib::LibraryRoot> m_fixedRoots;  // Options::libraryRoots
     std::optional<core::Project> m_project;
     std::vector<Entry> m_entries;
 };

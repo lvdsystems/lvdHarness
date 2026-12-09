@@ -41,7 +41,7 @@ struct ApiSet;
 
 // Version of the Lua API surface (docs/api/lua-reference.md). Minor: additions. Major: removals or changed
 // meaning.
-inline constexpr std::string_view kApiVersion = "0.1";  // 0.1: core API, JSON helpers, library generators
+inline constexpr std::string_view kApiVersion = "0.2";  // 0.1: core API, JSON helpers, library generators; 0.2: harness tools
 
 struct Limits {
     std::uint64_t maxInstructions = 500'000'000;          // VM instructions per run

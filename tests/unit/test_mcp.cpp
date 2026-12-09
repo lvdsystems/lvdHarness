@@ -3,14 +3,21 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <sstream>
 #include <string>
 
 #include "core/harness_io.h"
 #include "core/json.h"
 #include "core/ops.h"
 #include "core/uuid.h"
+#include "mcp/agent_session.h"
 #include "mcp/drawing_tools.h"
+#include "mcp/pipe_relay.h"
 #include "mcp/harness_tools.h"
+#include "mcp/lua_tools.h"
+#include "mcp/reference.h"
+#include "script/api_json.h"
+#include "script/engine.h"
 #include "mcp/server.h"
 
 namespace fs = std::filesystem;
@@ -305,4 +312,212 @@ TEST(AI_07, Base64) {
     EXPECT_EQ(mcp::base64("foo"), "Zm9v");
     EXPECT_EQ(mcp::base64("foobar"), "Zm9vYmFy");
     EXPECT_EQ(mcp::base64(std::string("\xff\xfe", 2)), "//4=");
+}
+
+// AI-08: a harness made from nothing through the tools only, as in the review of real use (ERA): created in the
+// project, connectors and wires, topology with a branch, a spare wire with an open end routed along the branch,
+// coverings, ties and labels, waivers in bulk, units and mates, a project part record, checkpoints and diff.
+TEST(AI_08, AHarnessFromNothingThroughTheToolsOnly) {
+    DemoServer d;
+    ASSERT_TRUE(d.ws);
+    auto ok = [&](const std::string& tool, const std::string& args) {
+        auto [text, failed] = d.call(tool, args);
+        EXPECT_FALSE(failed) << tool << " " << args << " -> " << text;
+        return text;
+    };
+    auto fails = [&](const std::string& tool, const std::string& args) {
+        auto [text, failed] = d.call(tool, args);
+        EXPECT_TRUE(failed) << tool << " " << args << " -> " << text;
+        return text;
+    };
+    EXPECT_NE(ok("create_harness", R"({"name":"CB01","part_number":"ERA-CB01","title":"Breakout cable"})").find("ERA-CB01"), std::string::npos);
+    EXPECT_TRUE(fs::exists(d.dir / "harnesses" / "CB01.lvdhw"));
+    EXPECT_NE(core::loadProjectFile(d.dir / "demo.lvdhp")->harnesses.back().find("CB01"), std::string::npos);
+    fails("create_harness", R"({"name":"CB01"})");
+    fails("create_harness", R"({"name":"../evil"})");
+    const std::string H = R"("harness":"CB01")";
+    ok("add_connector", "{" + H + R"(,"part_number":"DE-9S","refdes":"P1"})");
+    ok("add_connector", "{" + H + R"(,"part_number":"DE-9P","refdes":"P2"})");
+    ok("add_wires", "{" + H + R"(,"wires":[{"from":"P1.1","to":"P2.1","length_mode":"auto"},{"from":"P1.2","to":"P2.2","length_mode":"auto"},{"from":"P1.3","to":"","length_mode":"auto"}]})");
+    fails("add_wires", "{" + H + R"(,"wires":[{"from":"P1.4","to":"P2.4","length_mode":"auto","length_mm":10}]})");
+    // Topology: P1 - N - P2 and a branch N - N2 where the spare wire W3 ends.
+    const std::string bp = ok("add_branch_point", "{" + H + "}");
+    const std::string n1 = bp.substr(bp.find("point ") + 6, bp.find('.') - bp.find("point ") - 6);
+    ok("add_segment", "{" + H + R"(,"from":"P1","to":")" + n1 + R"(","length_mm":1000,"name":"TRUNK"})");
+    ok("add_segment", "{" + H + R"(,"from":")" + n1 + R"(","to":"P2","length_mm":120})");
+    const std::string bp2 = ok("add_branch_point", "{" + H + "}");
+    const std::string n2 = bp2.substr(bp2.find("point ") + 6, bp2.find('.') - bp2.find("point ") - 6);
+    ok("add_segment", "{" + H + R"(,"from":")" + n1 + R"(","to":")" + n2 + R"(","length_mm":80,"name":"SPARE"})");
+    fails("add_segment", "{" + H + R"(,"from":"P1","to":"P9","length_mm":10})");
+    fails("route_wires", "{" + H + R"(,"wires":[{"wire":"W3","path":["NOPE"]}]})");
+    EXPECT_NE(ok("route_wires", "{" + H + R"(,"wires":[{"wire":"W3","path":["TRUNK","SPARE"]}]})").find("1080"), std::string::npos);
+    const std::string topo = ok("get_topology", "{" + H + "}");
+    const Json tj = parse(topo);
+    ASSERT_TRUE(tj.find("segments"));
+    for (const Json& s : tj.find("segments")->items()) {
+        const std::string wires = s.find("wires") ? s.find("wires")->dump() : "";
+        if (s.str("name") == "SPARE") EXPECT_NE(wires.find("W3"), std::string::npos) << topo;
+        if (s.str("name") == "TRUNK") {
+            EXPECT_NE(wires.find("W3"), std::string::npos) << topo;
+            EXPECT_GT(s.num("diameter_mm", 0), 0.0);
+        }
+        if (s.str("name") != "TRUNK" && s.str("name") != "SPARE") EXPECT_EQ(wires.find("W3"), std::string::npos) << topo;
+    }
+    ok("update_segments", "{" + H + R"(,"segments":[{"segment":"TRUNK","length_mm":1100}]})");
+    { const std::string hj = ok("get_harness", "{" + H + "}"); EXPECT_NE(hj.find("1180"), std::string::npos) << hj; }  // W3 follows: 1100 + 80
+    fails("update_segments", "{" + H + R"(,"segments":[{"segment":"TRUNK","length_mm":-5}]})");
+    ok("add_covering", "{" + H + R"(,"segment":"TRUNK","start_mm":50,"end_mm":1050,"notes":"PET braid"})");
+    fails("add_covering", "{" + H + R"(,"segment":"TRUNK","start_mm":50,"end_mm":5000})");
+    ok("add_tie", "{" + H + R"(,"segment":"TRUNK","position_mm":500})");
+    ok("add_label", "{" + H + R"(,"segment":"TRUNK","position_mm":100,"kind":"identification"})");
+    const Json topo2 = parse(ok("get_topology", "{" + H + "}"));
+    std::string coveringId;
+    for (const Json& s : topo2.find("segments")->items())
+        if (s.str("name") == "TRUNK") {
+            ASSERT_TRUE(s.find("coverings") && s.find("ties") && s.find("labels")) << s.dump();
+            coveringId = s.find("coverings")->items()[0].str("id");
+        }
+    ok("delete_objects", "{" + H + R"(,"objects":[")" + coveringId + R"("]})");
+    EXPECT_TRUE(d.call("undo", "{" + H + "}").second == false);
+
+    // Waivers in bulk: only the wires with a CHK-08 issue (W3), not every W*.
+    EXPECT_NE(ok("run_checks", "{" + H + "}").find("W3"), std::string::npos);
+    EXPECT_NE(ok("add_waivers", "{" + H + R"(,"check":"CHK-08","objects":["W*"],"reason":"spare, insulated and folded back"})").find("1 object"),
+              std::string::npos);
+    EXPECT_NE(ok("run_checks", "{" + H + "}").find("waived: wire W3 has an open end"), std::string::npos);
+    EXPECT_NE(ok("add_waivers", "{" + H + R"(,"check":"CHK-08","reason":"again"})").find("1 object"), std::string::npos);  // without objects: the reported ones
+    ok("remove_waivers", "{" + H + R"(,"check":"CHK-08"})");
+    fails("remove_waivers", "{" + H + R"(,"check":"CHK-08"})");
+    fails("add_waivers", "{" + H + R"(,"check":"CHK-11","reason":"x"})");
+
+    // Properties, checkpoint and diff.
+    ok("checkpoint", "{" + H + R"(,"name":"before"})");
+    ok("set_harness_properties", "{" + H + R"(,"revision":"B","status":"draft"})");
+    fails("set_harness_properties", "{" + H + R"(,"status":"done"})");
+    ok("update_segments", "{" + H + R"(,"segments":[{"segment":"TRUNK","length_mm":1200}]})");
+    const std::string df = ok("diff", "{" + H + R"(,"since":"before"})");
+    EXPECT_NE(df.find("TRUNK"), std::string::npos) << df;
+    EXPECT_NE(df.find("harness"), std::string::npos) << df;
+    fails("diff", "{" + H + R"(,"since":"nope"})");
+    EXPECT_NE(ok("diff", R"({"harness":"W1","file":"harnesses/W1.lvdhw"})").find("No differences"), std::string::npos);
+    fails("diff", R"({"harness":"W1","file":"../W1.lvdhw"})");
+
+    // Units and mates (PRJ-04, CHK-05).
+    ok("set_unit", R"({"unit":"A9","name":"Breakout board","connectors":[{"refdes":"J1","part_number":"DE-9P","pins":[{"cavity":"1","signal":"PWR"}]}]})");
+    fails("set_unit", R"({"unit":"A9","connectors":[{"refdes":"J1","pins":[{"cavity":"42","signal":"X"}]}]})");
+    EXPECT_NE(ok("get_units", "{}").find("Breakout board"), std::string::npos);
+    EXPECT_NE(core::loadProjectFile(d.dir / "demo.lvdhp")->units.back().refdes, "");
+    ok("set_mate", "{" + H + R"(,"connector":"P1","unit":"A9","unit_connector":"J1"})");
+    fails("set_mate", "{" + H + R"(,"connector":"P1","unit":"A9","unit_connector":"J7"})");
+    ok("remove_unit", R"({"unit":"A9"})");
+    EXPECT_NE(ok("run_checks", "{" + H + "}").find("PRJ-04"), std::string::npos);  // the mate points at a unit that is gone
+
+    // A project part record, usable at once.
+    ok("add_part_record", R"({"record":{"kind":"accessory","mpn":"ERA-SPACER-1","manufacturer":"LVD","description":"Spacer"}})");
+    EXPECT_NE(ok("get_part", R"({"part_number":"ERA-SPACER-1"})").find("Spacer"), std::string::npos);
+    fails("add_part_record", R"({"record":{"kind":"spaceship","mpn":"X"}})");
+
+    // Explanations and the connection list.
+    EXPECT_NE(ok("explain_check", R"({"check":"chk-06"})").find("Fixes:"), std::string::npos);
+    EXPECT_NE(ok("explain_check", "{}").find("CHK-13"), std::string::npos);
+    fails("explain_check", R"({"check":"CHK-99"})");
+    EXPECT_NE(ok("get_table", "{" + H + R"(,"table":"connlist"})").find("P1"), std::string::npos);
+}
+
+// SCR-02, AI-08: the same tools from Lua; a tool error is a Lua error that pcall can catch.
+TEST(AI_08, LuaRunsTheHarnessTools) {
+    DemoServer d;
+    ASSERT_TRUE(d.ws);
+    script::EngineConfig cfg;
+    cfg.apis = {&script::jsonApi(), &mcp::toolsLuaApi()};
+    cfg.hostContext = &d.server;
+    script::Engine engine(std::move(cfg));
+    script::RunRequest req;
+    req.source = R"(
+        local n = #lvd.tools()
+        lvd.tool("add_wires", {harness = "W1", wires = {{from = "P1.9", to = "", name = "WSPARE"}}})
+        local ok, e = pcall(lvd.tool, "add_wires", {harness = "W1", wires = {{from = "P1.99", to = ""}}})
+        local h = lvd.json_decode(lvd.tool("get_harness", {harness = "W1"}))
+        local found = false
+        for _, w in ipairs(h.wires) do if w.name == "WSPARE" then found = true end end
+        return n, found, ok, string.find(e, "add_wires: ", 1, true) ~= nil, lvd.tool("explain_check", {check = "CHK-08"}):sub(1, 6)
+    )";
+    auto out = engine.run(req);
+    ASSERT_TRUE(out) << out.error().format();
+    ASSERT_EQ(out->results.size(), 5u);
+    EXPECT_EQ(out->results[0], std::to_string(d.server.tools().size()));
+    EXPECT_EQ(out->results[1], "true");
+    EXPECT_EQ(out->results[2], "false");
+    EXPECT_EQ(out->results[3], "true");
+    EXPECT_EQ(out->results[4], "CHK-08");
+    // Saved to the file at once, as through MCP.
+    EXPECT_NE(core::readTextFile(d.harness)->find("WSPARE"), std::string::npos);
+
+    script::Engine bare(script::EngineConfig{.apis = {&mcp::toolsLuaApi()}});
+    script::RunRequest r2;
+    r2.source = "return lvd.tool('list_harnesses')";
+    auto out2 = bare.run(r2);
+    ASSERT_FALSE(out2);
+    EXPECT_NE(out2.error().message.find("--project"), std::string::npos);
+}
+
+// AI-08: the reference covers every tool, with its arguments.
+TEST(AI_08, ToolReferenceListsEveryTool) {
+    DemoServer d;
+    const std::string ref = mcp::fullToolReference();
+    for (const mcp::Tool& t : d.server.tools()) EXPECT_NE(ref.find("\n## " + t.name + "\n"), std::string::npos) << t.name;
+    EXPECT_NE(ref.find("## render_preview"), std::string::npos);
+    EXPECT_NE(ref.find("| `wires[].length_mode` | string |"), std::string::npos);
+}
+
+// AI-12: the session file is checked field by field and removed only by the instance that wrote it.
+TEST(AI_12, SessionFile) {
+    const fs::path dir = fs::temp_directory_path() / ("lvdh_session_" + core::newUuid());
+    const fs::path file = dir / "sub" / "agent-session.json";
+    ASSERT_TRUE(mcp::writeAgentSession(file, {"pipe-address", "tok-1", 42}));
+    auto s = mcp::readAgentSession(file);
+    ASSERT_TRUE(s) << s.error().message;
+    EXPECT_EQ(s->address, "pipe-address");
+    EXPECT_EQ(s->token, "tok-1");
+    EXPECT_EQ(s->pid, 42);
+    mcp::removeAgentSession(file, "another instance");
+    EXPECT_TRUE(fs::exists(file));
+    mcp::removeAgentSession(file, "tok-1");
+    EXPECT_FALSE(fs::exists(file));
+    for (const char* bad : {"", "{}", "[1]", R"({"format":"lvdharness.agent-session","version":2,"address":"a","token":"t"})",
+                            R"({"format":"lvdharness.agent-session","version":1,"address":"","token":"t"})",
+                            R"({"format":"lvdharness.agent-session","version":1,"address":"a","token":"t\nx"})"}) {
+        ASSERT_TRUE(core::writeTextFileAtomic(file, bad));
+        EXPECT_FALSE(mcp::readAgentSession(file)) << bad;
+    }
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    EXPECT_FALSE(mcp::agentSessionFile().empty());
+}
+
+// AI-12: without the application, `mcp --connect auto` still starts, lists the tools and tells the agent how to
+// connect instead of failing, so an agent started first works as soon as the application lets it.
+TEST(AI_12, AutoRelayAnswersWhileTheApplicationIsAway) {
+    const fs::path missing = fs::temp_directory_path() / ("lvdh_none_" + core::newUuid()) / "agent-session.json";
+    std::istringstream in(R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}})"
+                          "\n"
+                          R"({"jsonrpc":"2.0","method":"notifications/initialized"})"
+                          "\n"
+                          R"({"jsonrpc":"2.0","id":2,"method":"tools/list"})"
+                          "\n"
+                          R"({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_harness","arguments":{}}})"
+                          "\n");
+    std::ostringstream out;
+    const std::shared_ptr<mcp::Server> offline = mcp::offlineServer();
+    mcp::relayAuto(missing, [offline](std::string_view m) { return offline->handle(m); }, in, out);
+    std::vector<std::string> lines;
+    std::istringstream rs(out.str());
+    for (std::string l; std::getline(rs, l);) lines.push_back(l);
+    ASSERT_EQ(lines.size(), 3u) << out.str();
+    EXPECT_NE(lines[0].find("\"serverInfo\""), std::string::npos);
+    EXPECT_NE(lines[1].find("\"get_selection\""), std::string::npos);
+    EXPECT_NE(lines[1].find("\"add_segment\""), std::string::npos);
+    EXPECT_NE(lines[2].find("\"isError\":true"), std::string::npos);
+    EXPECT_NE(lines[2].find("Let agents started outside lvdHarness connect"), std::string::npos);
+    EXPECT_NE(lines[2].find("\"id\":3"), std::string::npos);
 }

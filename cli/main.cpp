@@ -27,7 +27,10 @@
 #include "infra/log.h"
 #include "lib/library.h"
 #include "lvd/version.h"
+#include "mcp/agent_session.h"
 #include "mcp/harness_tools.h"
+#include "mcp/lua_tools.h"
+#include "mcp/reference.h"
 #include "mcp/pipe_relay.h"
 #include "mcp/server.h"
 #include "core/document.h"
@@ -80,10 +83,13 @@ void usage() {
                  "  lvdharness-cli import-wirelist <file.lvdhw> <list.csv> [--apply]\n"
                  "                                                 preview, or apply and save, a wire list import (IO-01)\n"
                  "  lvdharness-cli script <file.lua> [args...]     run a Lua script\n"
+                 "    [--project <file.lvdhp>]                     with lvd.tool: the harness tools on the project\n"
                  "  lvdharness-cli script --eval <code>\n"
                  "  lvdharness-cli luadoc [--check <file>]         print or check the Lua API reference\n"
+                 "  lvdharness-cli mcpdoc [--check <file>]         print or check the MCP tool reference (AI-08)\n"
                  "  lvdharness-cli mcp <file.lvdhp|file.lvdhw>     MCP server on stdin/stdout for AI agents (AI-02)\n"
-                 "  lvdharness-cli mcp --connect <socket> --token <t>  the same on the documents open in the application (AI-06)\n\n"
+                 "  lvdharness-cli mcp --connect <socket> --token <t>  the same on the documents open in the application (AI-06)\n"
+                 "  lvdharness-cli mcp --connect auto               the same, found by itself while the application lets agents connect (AI-12)\n\n"
                  "Library options (check, lib): --company <folder>  --project <file.lvdhp>\n"
                  "Units of bom, wirelist, cutlist, pinout, connlist (PRJ-10): those of --project, or --inches (BOM lengths in feet)\n"
                  "  and --mm2 (wire sizes as cross-sections); millimetres and AWG otherwise\n";
@@ -648,7 +654,27 @@ int cmdScript(const Args& a) {
     script::RunRequest req;
     script::EngineConfig cfg;
     cfg.appVersion = LVD_VERSION_FULL;
-    cfg.apis = {&script::jsonApi()};
+    cfg.apis = {&script::jsonApi(), &mcp::toolsLuaApi()};
+    // SCR-02, AI-08: with a project, lvd.tool runs the harness tools on its files.
+    std::unique_ptr<mcp::FileWorkspace> ws;
+    std::optional<mcp::Server> server;
+    if (!a.project.empty()) {
+        mcp::FileWorkspace::Options options;
+        options.companyLibrary = a.company;
+        auto opened = mcp::FileWorkspace::open(a.project, options);
+        if (!opened) {
+            std::cerr << a.project << ": error: " << opened.error().message << "\n";
+            return kUsage;
+        }
+        ws = std::move(*opened);
+        for (const lib::LoadIssue& i : ws->libraryIssues()) std::cerr << i.file << ": library: " << i.message << "\n";
+        server.emplace("lvdharness", LVD_VERSION_FULL);
+        mcp::addHarnessTools(*server, *ws);
+#ifdef LVD_CLI_DRAWING
+        addCliDrawingTools(*server, *ws, a.company, g_argc, g_argv);  // AI-07
+#endif
+        cfg.hostContext = &*server;
+    }
     std::error_code ec;
     if (!a.eval.empty()) {
         req.source = a.eval;
@@ -683,7 +709,7 @@ int cmdScript(const Args& a) {
 }
 
 int cmdLuadoc(const Args& a) {
-    const script::ApiSet* sets[] = {&script::jsonApi()};
+    const script::ApiSet* sets[] = {&script::jsonApi(), &mcp::toolsLuaApi()};
     const std::string doc = script::generateReference(sets);
     if (a.check) {
         if (a.checkFile.empty()) return usage(), kUsage;
@@ -702,6 +728,28 @@ int cmdLuadoc(const Args& a) {
     return kOk;
 }
 
+// AI-08: the MCP tool reference, from the same registry the server uses.
+int cmdMcpdoc(const Args& a) {
+    const std::string doc = mcp::fullToolReference();
+    if (a.check) {
+        if (a.checkFile.empty()) return usage(), kUsage;
+        auto cur = core::readTextFile(a.checkFile);
+        std::string text = cur ? *cur : std::string{};
+        std::erase(text, '\r');
+        if (!cur || text != doc) {
+            std::cout << a.checkFile << " is out of date: run `lvdharness-cli mcpdoc > " << a.checkFile << "`\n";
+            return kFailed;
+        }
+        std::cout << a.checkFile << " is up to date\n";
+        return kOk;
+    }
+#ifdef _WIN32
+    _setmode(_fileno(stdout), _O_BINARY);  // LF line ends, as in the repository
+#endif
+    std::fwrite(doc.data(), 1, doc.size(), stdout);
+    return kOk;
+}
+
 // AI-02: Model Context Protocol server on standard input and output, one JSON message per line. Standard output
 // carries the protocol only; everything else goes to standard error.
 int cmdMcp(const Args& a) {
@@ -709,6 +757,12 @@ int cmdMcp(const Args& a) {
     _setmode(_fileno(stdin), _O_BINARY);  // LF-delimited messages, no CRLF translation
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
+    if (a.connect == "auto") {  // AI-12: the running application found through the session file, whenever it runs
+        if (!a.positional.empty()) return usage(), kUsage;
+        const std::shared_ptr<mcp::Server> offline = mcp::offlineServer();
+        mcp::relayAuto(mcp::agentSessionFile(), [offline](std::string_view m) { return offline->handle(m); }, std::cin, std::cout);
+        return kOk;
+    }
     if (!a.connect.empty()) {  // AI-06: relay to the open document of the running application
         if (!a.positional.empty()) return usage(), kUsage;
         if (auto r = mcp::relayStdio(a.connect, a.token, std::cin, std::cout); !r) {
@@ -802,6 +856,8 @@ int main(int argc, char** argv) {
         rc = cmdScript(*args);
     } else if (cmd == "luadoc") {
         rc = cmdLuadoc(*args);
+    } else if (cmd == "mcpdoc") {
+        rc = cmdMcpdoc(*args);
     } else if (cmd == "mcp") {
         rc = cmdMcp(*args);
     } else {

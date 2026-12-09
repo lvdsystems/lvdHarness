@@ -136,42 +136,46 @@ Json Server::dispatch(const Json& req, const Json& id) {
     return errorReply(id, kMethodNotFound, "method not found: " + method);
 }
 
+core::Result<ToolReply> Server::call(std::string_view name, const Json& arguments) const {
+    const auto it = std::find_if(m_tools.begin(), m_tools.end(), [&](const Tool& t) { return t.name == name; });
+    if (it == m_tools.end()) return core::fail(core::ErrorCode::NotFound, "unknown tool: " + std::string(name));
+    static const Json kNoArgs = Json::object();
+    if (!arguments.isObject() && !arguments.isNull()) return core::fail(core::ErrorCode::InvalidFormat, "the arguments must be an object");
+    const Json& a = arguments.isObject() ? arguments : kNoArgs;
+    try {
+        if (it->runReply) return it->runReply(a);
+        if (!it->run) return core::fail(core::ErrorCode::Internal, "the tool has no implementation");
+        auto r = it->run(a);
+        if (!r) return std::unexpected(r.error());
+        return ToolReply{std::move(*r), {}};
+    } catch (const std::exception& e) {  // a tool must not take the server down (AI-05)
+        return core::fail(core::ErrorCode::Internal, std::string("internal error: ") + e.what());
+    }
+}
+
 Json Server::callTool(const Json& params, const Json& id) {
     const Json* name = params.find("name");
     if (!name || !name->isString()) return errorReply(id, kInvalidParams, "tools/call needs the tool \"name\"");
-    const auto it = std::find_if(m_tools.begin(), m_tools.end(), [&](const Tool& t) { return t.name == name->str(); });
-    if (it == m_tools.end()) return errorReply(id, kInvalidParams, "unknown tool: " + name->str());
-    static const Json kNoArgs = Json::object();
+    if (std::none_of(m_tools.begin(), m_tools.end(), [&](const Tool& t) { return t.name == name->str(); }))
+        return errorReply(id, kInvalidParams, "unknown tool: " + name->str());
     const Json* args = params.find("arguments");
-    if (args && !args->isObject() && !args->isNull()) return reply(id, textContent("the arguments must be an object", true));
-    try {
-        const Json& a = args && args->isObject() ? *args : kNoArgs;
-        if (it->runReply) {
-            auto r = it->runReply(a);
-            if (!r) return reply(id, textContent(r.error().message, true));
-            Json content = Json::array();
-            Json text = Json::object();
-            text.set("type", "text");
-            text.set("text", std::move(r->text));
-            content.push(std::move(text));
-            for (const ToolImage& img : r->images) {
-                Json item = Json::object();
-                item.set("type", "image");
-                item.set("data", base64(img.bytes));
-                item.set("mimeType", img.mimeType);
-                content.push(std::move(item));
-            }
-            Json result = Json::object();
-            result.set("content", std::move(content));
-            return reply(id, std::move(result));
-        }
-        if (!it->run) return reply(id, textContent("the tool has no implementation", true));
-        auto r = it->run(a);
-        if (!r) return reply(id, textContent(r.error().message, true));
-        return reply(id, textContent(std::move(*r), false));
-    } catch (const std::exception& e) {  // a tool must not take the server down (AI-05)
-        return reply(id, textContent(std::string("internal error: ") + e.what(), true));
+    auto r = call(name->str(), args ? *args : Json{});
+    if (!r) return reply(id, textContent(r.error().message, true));
+    Json content = Json::array();
+    Json text = Json::object();
+    text.set("type", "text");
+    text.set("text", std::move(r->text));
+    content.push(std::move(text));
+    for (const ToolImage& img : r->images) {
+        Json item = Json::object();
+        item.set("type", "image");
+        item.set("data", base64(img.bytes));
+        item.set("mimeType", img.mimeType);
+        content.push(std::move(item));
     }
+    Json result = Json::object();
+    result.set("content", std::move(content));
+    return reply(id, std::move(result));
 }
 
 std::string base64(std::string_view bytes) {

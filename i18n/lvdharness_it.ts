@@ -4,7 +4,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/app/drawing.cpp" line="+162"/>
+        <location filename="../src/app/drawing.cpp" line="+163"/>
         <source>ASSEMBLY DRAWING</source>
         <translation>DISEGNO DI ASSIEME</translation>
     </message>
@@ -192,7 +192,7 @@
         <translation type="vanished">Bandierine connettore a %1 mm da ogni connettore.</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+205"/>
         <source>%1: drag to move, drag the corner to resize</source>
         <translation>%1: trascina per spostare, trascina l&apos;angolo per ridimensionare</translation>
     </message>
@@ -202,7 +202,7 @@
         <translation>%1: trascina per spostare</translation>
     </message>
     <message>
-        <location line="-798"/>
+        <location line="-901"/>
         <source>WIRING DIAGRAM</source>
         <translation>SCHEMA DI CABLAGGIO</translation>
     </message>
@@ -521,7 +521,7 @@
         <translation>Passacavo</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="+91"/>
         <source>Fixed length: kept when a node is dragged, the segment turns</source>
         <translation>Lunghezza fissa: resta invariata quando si trascina un nodo, il segmento ruota</translation>
     </message>
@@ -531,7 +531,7 @@
         <translation>Lunghezza libera: trascinando un nodo il segmento si allunga o si accorcia</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+118"/>
         <source>%1: drag it along the segment; right-click for the size; Delete removes it</source>
         <translation>%1: trascinala lungo il segmento; clic destro per la misura; Canc la rimuove</translation>
     </message>
@@ -985,7 +985,7 @@
 <context>
     <name>lvd::app::ArrangeSheetDialog</name>
     <message>
-        <location filename="../src/app/drawing.cpp" line="+848"/>
+        <location filename="../src/app/drawing.cpp" line="+951"/>
         <source>Arrange Assembly Sheet</source>
         <translation>Disponi il foglio di assieme</translation>
     </message>
@@ -1013,7 +1013,7 @@
 <context>
     <name>lvd::app::AssistantPanel</name>
     <message>
-        <location filename="../src/app/assistant.cpp" line="+421"/>
+        <location filename="../src/app/assistant.cpp" line="+496"/>
         <source>The assistant lets an AI agent you have installed (Claude Code or Codex) read and change the open harness: you ask in plain words, it uses the lvdHarness tools, and every change undoes in one step.
 
 lvdHarness itself makes no network connection, but the agent sends what it reads of the project to its provider, under your account.</source>
@@ -1057,13 +1057,69 @@ lvdHarness non apre alcuna connessione di rete, ma l&apos;agente invia al suo fo
         <translation>Ferma</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <location line="+183"/>
+        <location line="+10"/>
+        <source>Let agents started outside lvdHarness connect</source>
+        <translation>Consenti il collegamento ad agenti avviati fuori da lvdHarness</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Claude Code in a terminal or an editor works on the documents open here, through lvdharness-cli mcp --connect auto. Only your user account can connect.</source>
+        <translation>Claude Code in un terminale o in un editor lavora sui documenti aperti qui, tramite lvdharness-cli mcp --connect auto. Può collegarsi solo il tuo account utente.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Add to Claude Code</source>
+        <translation>Aggiungi a Claude Code</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Registers lvdHarness in Claude Code for your user, once: Claude Code then finds it by itself in every folder.</source>
+        <translation>Registra lvdHarness in Claude Code per il tuo utente, una volta sola: poi Claude Code lo trova da solo in ogni cartella.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+263"/>
         <source>Using %1...</source>
         <translation>Uso %1...</translation>
     </message>
     <message>
-        <location line="-154"/>
+        <location line="-213"/>
+        <source>Agents outside lvdHarness cannot connect: %1</source>
+        <translation>Gli agenti esterni a lvdHarness non possono collegarsi: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Agents started outside lvdHarness can connect (lvdharness-cli mcp --connect auto).</source>
+        <translation>Gli agenti avviati fuori da lvdHarness possono collegarsi (lvdharness-cli mcp --connect auto).</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Claude Code was not found on this computer.</source>
+        <translation>Claude Code non è stato trovato su questo computer.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Adding lvdHarness to Claude Code...</source>
+        <translation>Aggiunta di lvdHarness a Claude Code...</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>lvdHarness is in Claude Code now. Start Claude Code anywhere and ask it to work on the open harness.</source>
+        <translation>lvdHarness ora è in Claude Code. Avvia Claude Code in qualsiasi cartella e chiedigli di lavorare sul cablaggio aperto.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Claude Code could not add lvdHarness: %1</source>
+        <translation>Claude Code non ha potuto aggiungere lvdHarness: %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+8"/>
+        <source>Claude Code could not be started.</source>
+        <translation>Non è stato possibile avviare Claude Code.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Turn On the Assistant</source>
         <translation>Attiva l&apos;assistente</translation>
     </message>
@@ -1086,7 +1142,7 @@ Attivare l&apos;assistente?</translation>
         <translation type="vanished">Nessuno strumento agente trovato. Installa Claude Code (claude) o Codex (codex) in modo che sia nel PATH, poi premi %1.</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+68"/>
         <source>No agent tool to send to.</source>
         <translation>Nessuno strumento agente a cui inviare.</translation>
     </message>
@@ -2190,7 +2246,7 @@ Attivare l&apos;assistente?</translation>
 <context>
     <name>lvd::app::LayoutPage</name>
     <message>
-        <location filename="../src/app/layout_page.cpp" line="+632"/>
+        <location filename="../src/app/layout_page.cpp" line="+651"/>
         <source>Create Nodes</source>
         <translation>Crea nodi</translation>
     </message>
@@ -2277,7 +2333,7 @@ Attivare l&apos;assistente?</translation>
         <translation type="vanished">Ogni filo mantiene la lunghezza scritta nella tabella fili</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <location line="+12"/>
         <location line="+7"/>
         <source>Segment</source>
@@ -2423,7 +2479,7 @@ Attivare l&apos;assistente?</translation>
         <translation>Lunghezza fissa</translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-206"/>
         <source>Fixed Wire Lengths</source>
         <translation>Lunghezze fili fisse</translation>
     </message>
@@ -2433,7 +2489,7 @@ Attivare l&apos;assistente?</translation>
         <translation>Ogni filo mantiene la lunghezza scritta nella tabella fili (l&apos;opposto di Lunghezze dalla topologia); i segmenti non cambiano</translation>
     </message>
     <message>
-        <location line="+205"/>
+        <location line="+206"/>
         <source>Free length: follows the drawing</source>
         <translation>Lunghezza libera: segue il disegno</translation>
     </message>
@@ -2476,7 +2532,7 @@ Attivare l&apos;assistente?</translation>
 <context>
     <name>lvd::app::LayoutScene</name>
     <message>
-        <location line="-791"/>
+        <location line="-792"/>
         <source>Closes a loop: not drawn at its length</source>
         <translation>Chiude un anello: non disegnato alla sua lunghezza</translation>
     </message>
@@ -2721,7 +2777,7 @@ Esempi: %2</translation>
 <context>
     <name>lvd::app::MainWindow</name>
     <message>
-        <location filename="../src/app/main_window.cpp" line="+153"/>
+        <location filename="../src/app/main_window.cpp" line="+157"/>
         <source>Open a project (Ctrl+O) or create one (Ctrl+N).</source>
         <translation>Apri un progetto (Ctrl+O) o creane uno (Ctrl+N).</translation>
     </message>
